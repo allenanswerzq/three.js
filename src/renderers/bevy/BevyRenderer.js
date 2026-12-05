@@ -1,29 +1,30 @@
 import {
 	ACESFilmicToneMapping,
 	AgXToneMapping,
+	BasicShadowMap,
 	CineonToneMapping,
+	Color,
 	LinearToneMapping,
+	MathUtils,
+	Matrix4,
 	NeutralToneMapping,
 	NoToneMapping,
 	PCFShadowMap,
+	PCFSoftShadowMap,
+	Quaternion,
 	ReinhardToneMapping,
-	SRGBColorSpace
-} from '../../constants.js';
-import { Color } from '../../math/Color.js';
-import { DEG2RAD } from '../../math/MathUtils.js';
-import { Matrix4 } from '../../math/Matrix4.js';
-import { Quaternion } from '../../math/Quaternion.js';
-import { Vector3 } from '../../math/Vector3.js';
-import { Vector4 } from '../../math/Vector4.js';
-import { error, warnOnce } from '../../utils.js';
-import {
-	addAnimationLoop,
-	addFrameEndCallback,
-	removeAnimationLoop,
-	removeFrameEndCallback,
-	setPointerTarget
-} from './BevyDOM.js';
+	SRGBColorSpace,
+	VSMShadowMap,
+	Vector3,
+	Vector4,
+	WebGLCoordinateSystem,
+	error,
+	warnOnce
+} from '../../Three.Core.js';
+import { bakeSceneEnvironment } from './BevyPMREMGenerator.js';
 import { BevyResources, allocateHandle } from './BevyResources.js';
+
+const { DEG2RAD } = MathUtils;
 
 const TONE_MAPPINGS = {
 	[ NoToneMapping ]: 'none',
@@ -35,15 +36,25 @@ const TONE_MAPPINGS = {
 	[ NeutralToneMapping ]: 'neutral'
 };
 
-const _color = new Color();
-const _matrix = new Matrix4();
-const _offset = new Matrix4();
-const _position = new Vector3();
-const _target = new Vector3();
-const _scale = new Vector3();
-const _quaternion = new Quaternion();
-const _spin = new Quaternion();
+const SHADOW_FILTERS = {
+	[ BasicShadowMap ]: 'hardware2x2',
+	[ PCFShadowMap ]: 'gaussian',
+	[ PCFSoftShadowMap ]: 'gaussian',
+	[ VSMShadowMap ]: 'gaussian'
+};
+
+const _color = /*@__PURE__*/ new Color();
+const _matrix = /*@__PURE__*/ new Matrix4();
+const _offset = /*@__PURE__*/ new Matrix4();
+const _boneMatrix = /*@__PURE__*/ new Matrix4();
+const _invBind = /*@__PURE__*/ new Matrix4();
+const _position = /*@__PURE__*/ new Vector3();
+const _target = /*@__PURE__*/ new Vector3();
+const _scale = /*@__PURE__*/ new Vector3();
+const _quaternion = /*@__PURE__*/ new Quaternion();
+const _spin = /*@__PURE__*/ new Quaternion();
 const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
+const _range = {};
 
 /**
  * A renderer with the API of `WebGLRenderer` that draws with Bevy, for
@@ -51,13 +62,9 @@ const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
  *
  * Each `render()` sends Bevy only what changed since the scene was last
  * rendered: geometries, materials, and textures when their versions change,
- * and objects, lights, and world matrices when they are added, change, or are
- * removed. Bevy keeps drawing the last state, like a canvas keeps its last
- * image, so scripts can also render on demand.
- *
- * Each scene and camera pair is a view: a Bevy camera that draws the scene on
- * its own render layer. When a frame renders, the views it did not render are
- * removed.
+ * and objects, lights, skins, morphs, and world matrices when they are added,
+ * change, or are removed. Bevy keeps drawing the last state, like a canvas
+ * keeps its last image, so scripts can also render on demand.
  */
 class BevyRenderer {
 
@@ -67,10 +74,11 @@ class BevyRenderer {
 
 		if ( host === undefined ) throw new Error( 'THREE.BevyRenderer: Bevy is not available. Run this script in bee.' );
 
-		const { canvas = document.createElement( 'canvas' ), alpha = false } = parameters;
+		const { canvas = document.createElement( 'canvas' ), alpha = false, antialias = false } = parameters;
 
 		this.isBevyRenderer = true;
 		this.domElement = canvas;
+		this.coordinateSystem = WebGLCoordinateSystem;
 
 		this.autoClear = true;
 		this.autoClearColor = true;
@@ -113,6 +121,7 @@ class BevyRenderer {
 
 		this._host = host;
 		this._resources = new BevyResources( host );
+		this._antialias = antialias === true;
 		this._width = canvas.width;
 		this._height = canvas.height;
 		this._pixelRatio = 1;
@@ -123,15 +132,19 @@ class BevyRenderer {
 		this._clearAlpha = alpha === true ? 0 : 1;
 		this._clearNext = false;
 		this._renderTarget = null;
+		this._activeCubeFace = 0;
+		this._activeMipmapLevel = 0;
 		this._animationLoop = null;
 
 		this._views = new Map();
 		this._rendered = new Set();
+		this._offscreenCount = 0;
+		this._windowCount = 0;
 		this._update = new ViewUpdate();
 		this._endFrame = () => this._removeUnrenderedViews();
 
-		addFrameEndCallback( this._endFrame );
-		setPointerTarget( canvas );
+		this._host.addFrameEndCallback?.( this._endFrame );
+		this._host.setPointerTarget?.( canvas );
 
 	}
 
@@ -291,31 +304,33 @@ class BevyRenderer {
 
 	}
 
-	setRenderTarget( renderTarget ) {
+	setRenderTarget( renderTarget, activeCubeFace = 0, activeMipmapLevel = 0 ) {
 
 		this._renderTarget = renderTarget;
+		this._activeCubeFace = activeCubeFace;
+		this._activeMipmapLevel = activeMipmapLevel;
 
 	}
 
 	getActiveCubeFace() {
 
-		return 0;
+		return this._activeCubeFace;
 
 	}
 
 	getActiveMipmapLevel() {
 
-		return 0;
+		return this._activeMipmapLevel;
 
 	}
 
 	setAnimationLoop( callback ) {
 
-		if ( this._animationLoop !== null ) removeAnimationLoop( this._animationLoop );
+		if ( this._animationLoop !== null ) this._host.removeAnimationLoop?.( this._animationLoop );
 
 		this._animationLoop = callback;
 
-		if ( callback !== null ) addAnimationLoop( callback );
+		if ( callback !== null ) this._host.addAnimationLoop?.( callback );
 
 	}
 
@@ -351,35 +366,64 @@ class BevyRenderer {
 
 		}
 
-		if ( this._renderTarget !== null ) {
+		if ( camera.isArrayCamera === true ) {
 
-			warnOnce( 'THREE.BevyRenderer: Rendering into render targets is not supported yet, so it draws nothing.' );
+			const saved = this._viewport.clone();
+
+			for ( const subCamera of camera.cameras ) {
+
+				if ( subCamera.viewport !== undefined ) {
+
+					this._viewport.copy( subCamera.viewport ).divideScalar( this._pixelRatio );
+
+				}
+
+				this.render( scene, subCamera );
+
+			}
+
+			this._viewport.copy( saved );
 			return;
 
 		}
 
+		if ( this._renderTarget !== null && this._renderTarget.isWebGLCubeRenderTarget === true ) {
+
+			// CubeCamera.update() renders faces 0..5 sequentially; bake once on the final face.
+			if ( this._activeCubeFace === 5 ) {
+
+				if ( camera.parent === null && camera.matrixWorldAutoUpdate === true ) camera.updateMatrixWorld();
+				_position.setFromMatrixPosition( camera.matrixWorld );
+				this._renderTarget.texture._bevySource = bakeSceneEnvironment( scene, _position, camera.near, camera.far, 0 );
+				this._renderTarget.texture.needsUpdate = true;
+
+			}
+
+			return;
+
+		}
+
+		const targetHandle = this._renderTarget !== null ? this._resources.renderTarget( this._renderTarget ) : null;
+
 		if ( scene.matrixWorldAutoUpdate === true ) scene.updateMatrixWorld();
 		if ( camera.parent === null && camera.matrixWorldAutoUpdate === true ) camera.updateMatrixWorld();
 
-		if ( scene.isScene === true ) scene.onBeforeRender( this, scene, camera, null );
+		if ( scene.isScene === true ) scene.onBeforeRender( this, scene, camera, this._renderTarget );
 
-		const view = this._viewOf( scene, camera );
+		const view = this._viewOf( scene, camera, targetHandle );
 		const update = this._update.reset();
 
 		this._resources.begin();
 		view.stamp ++;
 		view.ambient.setRGB( 0, 0, 0 );
-
-		if ( scene.isScene === true && scene.environment !== null ) {
-
-			// A uniform white environment, which lights like an ambient light of π.
-			view.ambient.setScalar( Math.PI * scene.environmentIntensity );
-
-		}
+		view.hemiSky.setRGB( 0, 0, 0 );
+		view.hemiGround.setRGB( 0, 0, 0 );
+		view.hemiUp.set( 0, 0, 0 );
+		view.hemiWeight = 0;
 
 		this._project( scene, scene, camera, view, update );
 		this._removeUnseen( view, update );
-		this._describeView( scene, camera, view, update );
+		this._describeView( scene, camera, view, update, targetHandle );
 
 		if ( update.isEmpty() === false ) this._host.frame( view.handle, JSON.stringify( update ), update.floats() );
 
@@ -395,28 +439,36 @@ class BevyRenderer {
 	 */
 	dispose() {
 
-		removeFrameEndCallback( this._endFrame );
+		this._host.removeFrameEndCallback?.( this._endFrame );
 		this.setAnimationLoop( null );
 
 		for ( const cameras of this._views.values() ) {
 
-			for ( const view of cameras.values() ) this._destroyView( view );
+			for ( const targets of cameras.values() ) {
+
+				for ( const view of targets.values() ) this._destroyView( view );
+
+			}
 
 		}
 
 		this._views.clear();
 		this._rendered.clear();
+		this._offscreenCount = 0;
+		this._windowCount = 0;
 		this._resources.dispose();
 
 	}
 
-	_viewOf( scene, camera ) {
+	_viewOf( scene, camera, targetHandle ) {
 
 		let cameras = this._views.get( scene );
-
 		if ( cameras === undefined ) this._views.set( scene, cameras = new Map() );
 
-		let view = cameras.get( camera );
+		let targets = cameras.get( camera );
+		if ( targets === undefined ) cameras.set( camera, targets = new Map() );
+
+		let view = targets.get( targetHandle );
 
 		if ( view === undefined ) {
 
@@ -425,14 +477,27 @@ class BevyRenderer {
 			view.stamp = 0;
 			view.order = 0;
 			view.ambient = new Color();
+			view.hemiSky = new Color();
+			view.hemiGround = new Color();
+			view.hemiUp = new Vector3();
+			view.hemiWeight = 0;
 
-			cameras.set( camera, view );
+			targets.set( targetHandle, view );
 
 		}
 
 		if ( this._rendered.has( view ) === false ) {
 
-			view.order = this._rendered.size;
+			if ( targetHandle !== null ) {
+
+				view.order = - 1000 + this._offscreenCount ++;
+
+			} else {
+
+				view.order = this._windowCount ++;
+
+			}
+
 			this._rendered.add( view );
 
 		}
@@ -488,13 +553,10 @@ class BevyRenderer {
 
 		if ( object.isBatchedMesh === true ) {
 
-			warnOnce( 'THREE.BevyRenderer: BatchedMesh is not supported yet.' );
+			this._drawBatched( object, scene, camera, view, update );
 			return;
 
 		}
-
-		if ( object.isSkinnedMesh === true ) warnOnce( 'THREE.BevyRenderer: Skinned meshes are drawn in their bind pose.' );
-		if ( object.morphTargetInfluences !== undefined ) warnOnce( 'THREE.BevyRenderer: Morph targets are ignored.' );
 
 		const { geometry, material } = object;
 		const nodes = this._nodesOf( view, object );
@@ -506,11 +568,11 @@ class BevyRenderer {
 
 				const groupMaterial = material[ group.materialIndex ];
 
-				if ( groupMaterial !== undefined && groupMaterial.visible === true && this._part( nodes, drawn, object, groupMaterial, group, scene, camera, update ) ) drawn ++;
+				if ( groupMaterial !== undefined && groupMaterial.visible === true && this._part( nodes, drawn, object, groupMaterial, group, scene, camera, view, update ) ) drawn ++;
 
 			}
 
-		} else if ( material.visible === true && this._part( nodes, drawn, object, material, null, scene, camera, update ) ) {
+		} else if ( material.visible === true && this._part( nodes, drawn, object, material, null, scene, camera, view, update ) ) {
 
 			drawn ++;
 
@@ -520,9 +582,80 @@ class BevyRenderer {
 
 	}
 
+	_drawBatched( object, scene, camera, view, update ) {
+
+		const material = object.material;
+		const nodes = this._nodesOf( view, object );
+
+		if ( material === undefined || material.visible !== true || material.isShadowMaterial === true ) {
+
+			while ( nodes.length > 0 ) update.removed.push( nodes.pop().handle );
+			return;
+
+		}
+
+		const groups = new Map();
+		const info = object._instanceInfo ?? [];
+		const hasColors = object._colorsTexture !== null && object._colorsTexture !== undefined;
+
+		for ( let i = 0; i < info.length; i ++ ) {
+
+			if ( ! info[ i ]?.active || ! info[ i ].visible ) continue;
+
+			const geoId = object.getGeometryIdAt( i );
+			let bucket = groups.get( geoId );
+			if ( bucket === undefined ) groups.set( geoId, bucket = { matrices: [], colors: [] } );
+
+			object.getMatrixAt( i, _matrix );
+			for ( let k = 0; k < 16; k ++ ) bucket.matrices.push( _matrix.elements[ k ] );
+
+			if ( hasColors ) {
+
+				object.getColorAt( i, _color );
+				bucket.colors.push( _color.r, _color.g, _color.b );
+
+			}
+
+		}
+
+		const materialHandle = this._resources.material( material );
+		let drawn = 0;
+
+		for ( const [ geoId, bucket ] of groups ) {
+
+			object.getGeometryRangeAt( geoId, _range );
+			const geometryHandle = this._resources.geometry( object, object.geometry, material, null, 0, _range );
+			if ( geometryHandle === null ) continue;
+
+			const node = nodes[ drawn ++ ] ??= createNode();
+			const state = [ geometryHandle, materialHandle, object.castShadow, object.receiveShadow ];
+			const key = state.join( ' ' );
+
+			if ( node.state !== key ) {
+
+				node.state = key;
+				update.meshes.push( [ node.handle, ...state ] );
+
+			}
+
+			sendMatrix( update, node, object.matrixWorld );
+
+			const count = bucket.matrices.length / 16;
+			const matricesArr = new Float32Array( bucket.matrices );
+			const colorsArr = hasColors ? new Float32Array( bucket.colors ) : null;
+			update.instances.push( [ node.handle, count, true, hasColors ? 1 : 2 ] );
+			update.pushInstances( matricesArr );
+			if ( colorsArr !== null ) update.pushInstances( colorsArr );
+
+		}
+
+		while ( nodes.length > drawn ) update.removed.push( nodes.pop().handle );
+
+	}
+
 	// Draws `object`'s geometry, or one group of it, with `material`. Returns
 	// whether there was anything to draw.
-	_part( nodes, index, object, material, group, scene, camera, update ) {
+	_part( nodes, index, object, material, group, scene, camera, view, update ) {
 
 		// Shadow catchers would hide what is behind them without their shader.
 		if ( material.isShadowMaterial === true ) return false;
@@ -551,12 +684,64 @@ class BevyRenderer {
 			sendMatrix( update, node, object.isSprite === true ? spriteMatrix( object, camera ) : object.matrixWorld );
 
 			if ( object.isInstancedMesh === true ) sendInstances( update, node, object );
+			if ( object.isSkinnedMesh === true && object.skeleton !== null ) this._skin( object, node, view, update );
+			if ( Array.isArray( object.morphTargetInfluences ) && object.morphTargetInfluences.length > 0 ) sendMorphs( update, node, object.morphTargetInfluences );
 
 		}
 
 		object.onAfterRender( this, scene, camera, geometry, material, group );
 
 		return geometryHandle !== null;
+
+	}
+
+	_skin( mesh, node, view, update ) {
+
+		const { bones, boneInverses } = mesh.skeleton;
+		const attached = mesh.bindMode === 'attached';
+		const boneHandles = [];
+
+		if ( attached ) _offset.multiplyMatrices( mesh.matrixWorld, mesh.bindMatrixInverse );
+
+		for ( let i = 0; i < bones.length; i ++ ) {
+
+			const bone = bones[ i ];
+			if ( bone.parent === null && bone.matrixWorldAutoUpdate === true ) bone.updateMatrixWorld();
+
+			const boneNodes = this._nodesOf( view, bone );
+			const boneNode = boneNodes[ 0 ] ??= createNode();
+			boneHandles.push( boneNode.handle );
+
+			if ( attached ) _boneMatrix.multiplyMatrices( _offset, bone.matrixWorld );
+			else _boneMatrix.copy( bone.matrixWorld );
+
+			sendMatrix( update, boneNode, _boneMatrix );
+
+		}
+
+		const invBinds = new Float32Array( bones.length * 16 );
+		let hash = boneHandles.join( ',' ) + ':';
+
+		for ( let i = 0; i < bones.length; i ++ ) {
+
+			_invBind.multiplyMatrices( boneInverses[ i ], mesh.bindMatrix );
+			for ( let k = 0; k < 16; k ++ ) {
+
+				const v = Math.fround( _invBind.elements[ k ] );
+				invBinds[ i * 16 + k ] = v;
+				hash += v + ',';
+
+			}
+
+		}
+
+		if ( node.skinKey !== hash ) {
+
+			node.skinKey = hash;
+			update.skins.push( [ node.handle, boneHandles ] );
+			update.pushSkin( invBinds );
+
+		}
 
 	}
 
@@ -571,8 +756,13 @@ class BevyRenderer {
 
 		if ( light.isHemisphereLight === true ) {
 
-			// The average of the sky and the ground.
-			view.ambient.add( _color.copy( light.color ).add( light.groundColor ).multiplyScalar( light.intensity / 2 ) );
+			view.hemiSky.add( _color.copy( light.color ).multiplyScalar( light.intensity ) );
+			view.hemiGround.add( _color.copy( light.groundColor ).multiplyScalar( light.intensity ) );
+			_position.setFromMatrixPosition( light.matrixWorld );
+			if ( _position.lengthSq() > 1e-6 ) _position.normalize();
+			else _position.set( 0, 1, 0 );
+			view.hemiUp.addScaledVector( _position, light.intensity );
+			view.hemiWeight += light.intensity;
 			return;
 
 		}
@@ -615,40 +805,102 @@ class BevyRenderer {
 
 	}
 
-	_describeView( scene, camera, view, update ) {
+	_describeView( scene, camera, view, update, targetHandle ) {
 
-		const viewport = this._viewport;
-		const left = viewport.x;
-		const top = this._height - viewport.y - viewport.w;
-		const partial = left > 0 || top > 0 || viewport.z < globalThis.innerWidth || viewport.w < globalThis.innerHeight;
+		const offscreen = targetHandle !== null;
+		const totalWidth = offscreen ? this._renderTarget.width : this._width;
+		const totalHeight = offscreen ? this._renderTarget.height : this._height;
+
+		let vx = offscreen ? 0 : this._viewport.x;
+		let vy = offscreen ? 0 : this._viewport.y;
+		let vw = offscreen ? totalWidth : this._viewport.z;
+		let vh = offscreen ? totalHeight : this._viewport.w;
+
+		if ( ! offscreen && this._scissorTest === true ) {
+
+			const x0 = Math.max( vx, this._scissor.x );
+			const y0 = Math.max( vy, this._scissor.y );
+			const x1 = Math.min( vx + vw, this._scissor.x + this._scissor.z );
+			const y1 = Math.min( vy + vh, this._scissor.y + this._scissor.w );
+			vx = x0; vy = y0;
+			vw = Math.max( 0, x1 - x0 );
+			vh = Math.max( 0, y1 - y0 );
+
+		}
+
+		const left = vx;
+		const top = totalHeight - vy - vh;
+		const partial = ! offscreen && ( left > 0 || top > 0 || vw < globalThis.innerWidth || vh < globalThis.innerHeight );
 		const background = scene.isScene === true ? scene.background : null;
+		const envTexture = scene.isScene === true && scene.environment !== null
+			? this._resources.texture( scene.environment )
+			: null;
+		const skyTexture = background !== null && background.isTexture === true
+			? this._resources.texture( background )
+			: null;
 
-		// The first view clears the window, like a canvas starts each frame
-		// cleared. Bevy clears whole windows, so later views that cover part of
-		// it draw over what is there.
 		let clear = null;
 
 		if ( background !== null && background.isColor === true ) {
 
 			clear = [ background.r, background.g, background.b, 1 ];
 
-		} else if ( view.order === 0 || this._clearNext === true || ( this.autoClear === true && this.autoClearColor === true ) ) {
+		} else if ( offscreen || view.order === 0 || this._clearNext === true || ( this.autoClear === true && this.autoClearColor === true ) ) {
 
 			clear = [ this._clearColor.r, this._clearColor.g, this._clearColor.b, this._clearAlpha ];
 
 		}
 
-		if ( view.order > 0 && partial ) clear = null;
+		if ( ! offscreen && view.order > 0 && partial ) clear = null;
+
+		const environment = envTexture !== null ? {
+			texture: envTexture,
+			intensity: scene.environmentIntensity ?? 1,
+			rotation: eulerToQuat( scene.environmentRotation )
+		} : null;
+
+		const skybox = skyTexture !== null ? {
+			texture: skyTexture,
+			intensity: scene.backgroundIntensity ?? 1,
+			rotation: eulerToQuat( scene.backgroundRotation )
+		} : null;
+
+		let hemisphere = null;
+		if ( view.hemiWeight > 0 ) {
+
+			if ( environment === null ) {
+
+				const up = view.hemiUp.lengthSq() > 1e-6 ? view.hemiUp.normalize() : view.hemiUp.set( 0, 1, 0 );
+				hemisphere = {
+					sky: [ view.hemiSky.r, view.hemiSky.g, view.hemiSky.b ],
+					ground: [ view.hemiGround.r, view.hemiGround.g, view.hemiGround.b ],
+					up: [ up.x, up.y, up.z ]
+				};
+
+			} else {
+
+				// Fold hemisphere average into ambient when a dedicated environment map occupies the camera IBL slot.
+				view.ambient.add( _color.copy( view.hemiSky ).add( view.hemiGround ).multiplyScalar( 0.5 ) );
+
+			}
+
+		}
 
 		const description = {
 			order: view.order,
-			viewport: [ left, top, viewport.z, viewport.w ],
+			viewport: [ left, top, vw, vh ],
 			clear,
 			projection: projectionOf( camera ),
 			toneMapping: TONE_MAPPINGS[ this.toneMapping ] ?? 'none',
 			exposure: this.toneMappingExposure,
 			ambient: [ view.ambient.r, view.ambient.g, view.ambient.b ],
-			fog: scene.isScene === true ? fogOf( scene.fog ) : null
+			fog: scene.isScene === true ? fogOf( scene.fog ) : null,
+			antialias: this._antialias,
+			shadowFiltering: SHADOW_FILTERS[ this.shadowMap.type ] ?? 'gaussian',
+			target: targetHandle,
+			environment,
+			skybox,
+			hemisphere
 		};
 
 		const key = JSON.stringify( description );
@@ -670,12 +922,18 @@ class BevyRenderer {
 
 		for ( const [ scene, cameras ] of this._views ) {
 
-			for ( const [ camera, view ] of cameras ) {
+			for ( const [ camera, targets ] of cameras ) {
 
-				if ( this._rendered.has( view ) ) continue;
+				for ( const [ target, view ] of targets ) {
 
-				this._destroyView( view );
-				cameras.delete( camera );
+					if ( this._rendered.has( view ) ) continue;
+
+					this._destroyView( view );
+					targets.delete( target );
+
+				}
+
+				if ( targets.size === 0 ) cameras.delete( camera );
 
 			}
 
@@ -684,6 +942,8 @@ class BevyRenderer {
 		}
 
 		this._rendered.clear();
+		this._offscreenCount = 0;
+		this._windowCount = 0;
 
 	}
 
@@ -702,9 +962,8 @@ class BevyRenderer {
 }
 
 /**
- * The changes to one view, sent to Bevy as JSON and an array of floats: the
- * matrices, 16 each, in the order listed, then for each instanced mesh, the
- * matrices of its instances and their colors, 3 each, if it has them.
+ * The changes to one view, sent to Bevy as JSON and an array of floats:
+ * matrices (16 each), then instanced matrices/colors, then skin inverse bindposes.
  */
 class ViewUpdate {
 
@@ -722,9 +981,12 @@ class ViewUpdate {
 		this.lights = [];
 		this.matrices = [];
 		this.instances = [];
+		this.skins = [];
+		this.morphs = [];
 		this.removed = [];
 		this._length = 0;
 		this._instanceArrays = [];
+		this._skinArrays = [];
 
 		return this;
 
@@ -733,7 +995,8 @@ class ViewUpdate {
 	isEmpty() {
 
 		return this.view === null && this.meshes.length === 0 && this.lights.length === 0 &&
-			this.matrices.length === 0 && this.instances.length === 0 && this.removed.length === 0;
+			this.matrices.length === 0 && this.instances.length === 0 && this.skins.length === 0 &&
+			this.morphs.length === 0 && this.removed.length === 0;
 
 	}
 
@@ -755,18 +1018,24 @@ class ViewUpdate {
 
 	}
 
-	// Adds an array of instance matrices or colors, which go after every matrix.
 	pushInstances( array ) {
 
 		this._instanceArrays.push( array );
 
 	}
 
-	// Returns the floats to send: the matrices, then the instances.
+	pushSkin( array ) {
+
+		this._skinArrays.push( array );
+
+	}
+
 	floats() {
 
 		for ( const array of this._instanceArrays ) this.push( array );
+		for ( const array of this._skinArrays ) this.push( array );
 		this._instanceArrays.length = 0;
+		this._skinArrays.length = 0;
 
 		return this._floats.subarray( 0, this._length );
 
@@ -774,22 +1043,30 @@ class ViewUpdate {
 
 	toJSON() {
 
-		const { view, meshes, lights, matrices, instances, removed } = this;
+		const { view, meshes, lights, matrices, instances, skins, morphs, removed } = this;
 
-		return { view, meshes, lights, matrices, instances, removed };
+		return { view, meshes, lights, matrices, instances, skins, morphs, removed };
 
 	}
 
 }
 
-// Something drawn in a view, and what was last sent for it.
 function createNode() {
 
-	return { handle: allocateHandle(), matrix: new Float32Array( 16 ).fill( NaN ), state: '', instances: '' };
+	return {
+		handle: allocateHandle(),
+		matrix: new Float32Array( 16 ).fill( NaN ),
+		state: '',
+		instanceCount: - 1,
+		instanceMatrixVersion: - 1,
+		instanceColorVersion: - 1,
+		hasInstanceColor: false,
+		skinKey: '',
+		morphKey: ''
+	};
 
 }
 
-// Sends `matrix` for `node` if it changed.
 function sendMatrix( update, node, matrix ) {
 
 	const elements = matrix.elements;
@@ -821,19 +1098,47 @@ function sendMatrix( update, node, matrix ) {
 function sendInstances( update, node, mesh ) {
 
 	const { count, instanceMatrix, instanceColor } = mesh;
-	const key = `${ count } ${ instanceMatrix.version } ${ instanceColor !== null ? instanceColor.version : - 1 }`;
+	const countChanged = node.instanceCount !== count;
+	const sendMatrices = countChanged || node.instanceMatrixVersion !== instanceMatrix.version;
+	const hasColor = instanceColor !== null;
+	let colorMode = 0;
 
-	if ( node.instances === key ) return;
+	if ( hasColor ) {
 
-	node.instances = key;
-	update.instances.push( [ node.handle, count, instanceColor !== null ] );
-	update.pushInstances( instanceMatrix.array.subarray( 0, count * 16 ) );
+		if ( countChanged || ! node.hasInstanceColor || node.instanceColorVersion !== instanceColor.version ) {
 
-	if ( instanceColor !== null ) update.pushInstances( instanceColor.array.subarray( 0, count * 3 ) );
+			colorMode = 1;
+
+		}
+
+	} else if ( node.hasInstanceColor ) {
+
+		colorMode = 2;
+
+	}
+
+	if ( ! sendMatrices && colorMode === 0 ) return;
+
+	node.instanceCount = count;
+	node.instanceMatrixVersion = instanceMatrix.version;
+	node.hasInstanceColor = hasColor;
+	node.instanceColorVersion = hasColor ? instanceColor.version : - 1;
+
+	update.instances.push( [ node.handle, count, sendMatrices, colorMode ] );
+	if ( sendMatrices ) update.pushInstances( instanceMatrix.array.subarray( 0, count * 16 ) );
+	if ( colorMode === 1 ) update.pushInstances( instanceColor.array.subarray( 0, count * 3 ) );
 
 }
 
-// A sprite's quad, turned to face the camera.
+function sendMorphs( update, node, influences ) {
+
+	const key = influences.join( ',' );
+	if ( node.morphKey === key ) return;
+	node.morphKey = key;
+	update.morphs.push( [ node.handle, influences.map( Number ) ] );
+
+}
+
 function spriteMatrix( sprite, camera ) {
 
 	const material = sprite.material;
@@ -859,8 +1164,6 @@ function spriteMatrix( sprite, camera ) {
 
 }
 
-// The size of points in world units, so they cover as many pixels as in
-// WebGL, or 0 for single pixels.
 function pointSize( material, camera, height ) {
 
 	if ( material.isPointsMaterial !== true || material.sizeAttenuation === false ) return 0;
@@ -877,17 +1180,18 @@ function describeLight( light, shadows ) {
 	const color = [ light.color.r, light.color.g, light.color.b ];
 	const intensity = light.intensity;
 	const shadow = shadows === true && light.castShadow === true;
+	const bias = light.shadow?.bias ?? 0;
+	const normalBias = light.shadow?.normalBias ?? 0;
 
-	if ( light.isDirectionalLight === true ) return { directional: { color, intensity, shadow } };
-	if ( light.isPointLight === true ) return { point: { color, intensity, distance: light.distance, shadow } };
-	if ( light.isSpotLight === true ) return { spot: { color, intensity, distance: light.distance, angle: light.angle, penumbra: light.penumbra, shadow } };
+	if ( light.isDirectionalLight === true ) return { directional: { color, intensity, shadow, bias, normalBias } };
+	if ( light.isPointLight === true ) return { point: { color, intensity, distance: light.distance, shadow, bias, normalBias } };
+	if ( light.isSpotLight === true ) return { spot: { color, intensity, distance: light.distance, angle: light.angle, penumbra: light.penumbra, shadow, bias, normalBias } };
 	if ( light.isRectAreaLight === true ) return { rect: { color, intensity, width: light.width, height: light.height } };
 
 	return null;
 
 }
 
-// The light's world position, turned so -Z points at its target.
 function lightMatrix( light ) {
 
 	if ( light.isRectAreaLight === true ) return light.matrixWorld;
@@ -897,7 +1201,6 @@ function lightMatrix( light ) {
 
 	if ( light.target !== undefined ) {
 
-		// A target outside the scene is not updated by it.
 		if ( light.target.parent === null ) light.target.updateMatrixWorld();
 
 		_target.setFromMatrixPosition( light.target.matrixWorld );
@@ -909,9 +1212,26 @@ function lightMatrix( light ) {
 
 }
 
+function subViewOf( camera ) {
+
+	const view = camera.view;
+	if ( view === null || view === undefined || view.enabled !== true ) return null;
+
+	return {
+		fullWidth: Math.max( 1, Math.round( view.fullWidth ) ),
+		fullHeight: Math.max( 1, Math.round( view.fullHeight ) ),
+		offsetX: view.offsetX,
+		offsetY: view.offsetY,
+		width: Math.max( 1, Math.round( view.width ) ),
+		height: Math.max( 1, Math.round( view.height ) )
+	};
+
+}
+
 function projectionOf( camera ) {
 
 	const { near, far, zoom } = camera;
+	const subView = subViewOf( camera );
 
 	if ( camera.isOrthographicCamera === true ) {
 
@@ -920,19 +1240,20 @@ function projectionOf( camera ) {
 		const cx = ( camera.right + camera.left ) / 2;
 		const cy = ( camera.top + camera.bottom ) / 2;
 
-		return { orthographic: { left: cx - dx, right: cx + dx, top: cy + dy, bottom: cy - dy, near, far } };
+		return { orthographic: { left: cx - dx, right: cx + dx, top: cy + dy, bottom: cy - dy, near, far, subView } };
 
 	}
 
 	if ( camera.isPerspectiveCamera === true ) {
 
-		return { perspective: { fov: 2 * Math.atan( Math.tan( camera.fov * DEG2RAD / 2 ) / zoom ), near, far } };
+		const aspect = Number.isFinite( camera.aspect ) && camera.aspect > 0 ? camera.aspect : null;
+		return { perspective: { fov: 2 * Math.atan( Math.tan( camera.fov * DEG2RAD / 2 ) / zoom ), near, far, aspect, subView } };
 
 	}
 
 	warnOnce( 'THREE.BevyRenderer: Only perspective and orthographic cameras are supported. Others are drawn as a 50° perspective camera.' );
 
-	return { perspective: { fov: 50 * DEG2RAD, near: 0.1, far: 2000 } };
+	return { perspective: { fov: 50 * DEG2RAD, near: 0.1, far: 2000, aspect: null, subView: null } };
 
 }
 
@@ -945,6 +1266,15 @@ function fogOf( fog ) {
 	if ( fog.isFogExp2 === true ) return { exponential: { color, density: fog.density } };
 
 	return { linear: { color, near: fog.near, far: fog.far } };
+
+}
+
+function eulerToQuat( euler ) {
+
+	if ( euler === null || euler === undefined ) return [ 0, 0, 0, 1 ];
+
+	_quaternion.setFromEuler( euler );
+	return [ _quaternion.x, _quaternion.y, _quaternion.z, _quaternion.w ];
 
 }
 

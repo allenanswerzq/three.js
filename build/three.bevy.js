@@ -3,1052 +3,662 @@
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
-import { NearestFilter, SRGBColorSpace, warnOnce, SRGBToLinear, UnsignedByteType, FloatType, HalfFloatType, MirroredRepeatWrapping, RepeatWrapping, DoubleSide, BackSide, AdditiveBlending, MultiplyBlending, NoBlending, RedFormat, RGFormat, RGBAFormat, fromHalfFloat, Color, NoToneMapping, PCFShadowMap, Vector4, error, DEG2RAD, Vector3, Quaternion, Matrix4, NeutralToneMapping, AgXToneMapping, ACESFilmicToneMapping, CineonToneMapping, ReinhardToneMapping, LinearToneMapping, WebGLRenderTarget } from './three.core.js';
-export { AddEquation, AddOperation, AdditiveAnimationBlendMode, AlphaFormat, AlwaysCompare, AlwaysDepth, AlwaysStencilFunc, AmbientLight, AnimationAction, AnimationClip, AnimationLoader, AnimationMixer, AnimationObjectGroup, AnimationUtils, ArcCurve, ArrayCamera, ArrowHelper, AttachedBindMode, Audio, AudioAnalyser, AudioContext, AudioListener, AudioLoader, AxesHelper, BasicDepthPacking, BasicShadowMap, BatchedMesh, BezierInterpolant, Bone, BooleanKeyframeTrack, Box2, Box3, Box3Helper, BoxGeometry, BoxHelper, BufferAttribute, BufferGeometry, BufferGeometryLoader, ByteType, Cache, Camera, CameraHelper, CanvasTexture, CapsuleGeometry, CatmullRomCurve3, CircleGeometry, ClampToEdgeWrapping, Clock, ColorKeyframeTrack, ColorManagement, Compatibility, CompressedArrayTexture, CompressedCubeTexture, CompressedTexture, CompressedTextureLoader, ConeGeometry, ConstantAlphaFactor, ConstantColorFactor, Controls, CubeCamera, CubeDepthTexture, CubeReflectionMapping, CubeRefractionMapping, CubeTexture, CubeTextureLoader, CubicBezierCurve, CubicBezierCurve3, CubicInterpolant, CullFaceBack, CullFaceFront, CullFaceFrontBack, CullFaceNone, Curve, CurvePath, CustomBlending, CustomToneMapping, CylinderGeometry, Cylindrical, Data3DTexture, DataArrayTexture, DataTexture, DataTextureLoader, DataUtils, DecrementStencilOp, DecrementWrapStencilOp, DefaultLoadingManager, DepthFormat, DepthStencilFormat, DepthTexture, DetachedBindMode, DirectionalLight, DirectionalLightHelper, DiscreteInterpolant, DodecahedronGeometry, DstAlphaFactor, DstColorFactor, DynamicCopyUsage, DynamicDrawUsage, DynamicReadUsage, EdgesGeometry, EllipseCurve, EqualCompare, EqualDepth, EqualStencilFunc, EquirectangularReflectionMapping, EquirectangularRefractionMapping, Euler, EventDispatcher, ExternalTexture, ExtrudeGeometry, FileLoader, Float16BufferAttribute, Float32BufferAttribute, Fog, FogExp2, FramebufferTexture, FrontSide, Frustum, FrustumArray, GLBufferAttribute, GLSL1, GLSL3, GreaterCompare, GreaterDepth, GreaterEqualCompare, GreaterEqualDepth, GreaterEqualStencilFunc, GreaterStencilFunc, GridHelper, Group, HTMLTexture, HemisphereLight, HemisphereLightHelper, IcosahedronGeometry, ImageBitmapLoader, ImageLoader, ImageUtils, IncrementStencilOp, IncrementWrapStencilOp, InstancedBufferAttribute, InstancedBufferGeometry, InstancedInterleavedBuffer, InstancedMesh, Int16BufferAttribute, Int32BufferAttribute, Int8BufferAttribute, IntType, InterleavedBuffer, InterleavedBufferAttribute, Interpolant, InterpolateBezier, InterpolateDiscrete, InterpolateLinear, InterpolateSmooth, InterpolationSamplingMode, InterpolationSamplingType, InvertStencilOp, KeepStencilOp, KeyframeTrack, LOD, LatheGeometry, Layers, LessCompare, LessDepth, LessEqualCompare, LessEqualDepth, LessEqualStencilFunc, LessStencilFunc, Light, LightProbe, LightShadow, Line, Line3, LineBasicMaterial, LineCurve, LineCurve3, LineDashedMaterial, LineLoop, LineSegments, LinearFilter, LinearInterpolant, LinearMipMapLinearFilter, LinearMipMapNearestFilter, LinearMipmapLinearFilter, LinearMipmapNearestFilter, LinearSRGBColorSpace, LinearTransfer, Loader, LoaderUtils, LoadingManager, LoopOnce, LoopPingPong, LoopRepeat, MOUSE, Material, MaterialBlending, MaterialLoader, MathUtils, Matrix2, Matrix3, MaxEquation, Mesh, MeshBasicMaterial, MeshDepthMaterial, MeshDistanceMaterial, MeshLambertMaterial, MeshMatcapMaterial, MeshNormalMaterial, MeshPhongMaterial, MeshPhysicalMaterial, MeshStandardMaterial, MeshToonMaterial, MinEquation, MixOperation, MultiplyOperation, NearestMipMapLinearFilter, NearestMipMapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, NeverCompare, NeverDepth, NeverStencilFunc, NoColorSpace, NoNormalPacking, NormalAnimationBlendMode, NormalBlending, NormalGAPacking, NormalRGPacking, NotEqualCompare, NotEqualDepth, NotEqualStencilFunc, NumberKeyframeTrack, Object3D, ObjectLoader, ObjectSpaceNormalMap, OctahedronGeometry, OneFactor, OneMinusConstantAlphaFactor, OneMinusConstantColorFactor, OneMinusDstAlphaFactor, OneMinusDstColorFactor, OneMinusSrcAlphaFactor, OneMinusSrcColorFactor, OrthographicCamera, PCFSoftShadowMap, Path, PerspectiveCamera, Plane, PlaneGeometry, PlaneHelper, PointLight, PointLightHelper, Points, PointsMaterial, PolarGridHelper, PolyhedronGeometry, PositionalAudio, PropertyBinding, PropertyMixer, QuadraticBezierCurve, QuadraticBezierCurve3, QuaternionKeyframeTrack, QuaternionLinearInterpolant, R11_EAC_Format, RED_GREEN_RGTC2_Format, RED_RGTC1_Format, REVISION, RG11_EAC_Format, RGBADepthPacking, RGBAIntegerFormat, RGBA_ASTC_10x10_Format, RGBA_ASTC_10x5_Format, RGBA_ASTC_10x6_Format, RGBA_ASTC_10x8_Format, RGBA_ASTC_12x10_Format, RGBA_ASTC_12x12_Format, RGBA_ASTC_4x4_Format, RGBA_ASTC_5x4_Format, RGBA_ASTC_5x5_Format, RGBA_ASTC_6x5_Format, RGBA_ASTC_6x6_Format, RGBA_ASTC_8x5_Format, RGBA_ASTC_8x6_Format, RGBA_ASTC_8x8_Format, RGBA_BPTC_Format, RGBA_ETC2_EAC_Format, RGBA_PVRTC_2BPPV1_Format, RGBA_PVRTC_4BPPV1_Format, RGBA_S3TC_DXT1_Format, RGBA_S3TC_DXT3_Format, RGBA_S3TC_DXT5_Format, RGBDepthPacking, RGBFormat, RGBIntegerFormat, RGB_BPTC_SIGNED_Format, RGB_BPTC_UNSIGNED_Format, RGB_ETC1_Format, RGB_ETC2_Format, RGB_PVRTC_2BPPV1_Format, RGB_PVRTC_4BPPV1_Format, RGB_S3TC_DXT1_Format, RGDepthPacking, RGIntegerFormat, RawShaderMaterial, Ray, Raycaster, RectAreaLight, RedIntegerFormat, RenderObjectRefreshType, RenderTarget, RenderTarget3D, ReplaceStencilOp, ReverseSubtractEquation, RingGeometry, SIGNED_R11_EAC_Format, SIGNED_RED_GREEN_RGTC2_Format, SIGNED_RED_RGTC1_Format, SIGNED_RG11_EAC_Format, SRGBTransfer, Scene, ShaderMaterial, ShadowMaterial, Shape, ShapeGeometry, ShapePath, ShapeUtils, ShortType, Skeleton, SkeletonHelper, SkinnedMesh, Source, Sphere, SphereGeometry, Spherical, SphericalHarmonics3, SplineCurve, SpotLight, SpotLightHelper, Sprite, SpriteMaterial, SrcAlphaFactor, SrcAlphaSaturateFactor, SrcColorFactor, StaticCopyUsage, StaticDrawUsage, StaticReadUsage, StereoCamera, StreamCopyUsage, StreamDrawUsage, StreamReadUsage, StringKeyframeTrack, SubtractEquation, SubtractiveBlending, TOUCH, TangentSpaceNormalMap, TetrahedronGeometry, Texture, TextureLoader, TextureSource, TextureUtils, Timer, TimestampQuery, TorusGeometry, TorusKnotGeometry, Triangle, TriangleFanDrawMode, TriangleStripDrawMode, TrianglesDrawMode, TubeGeometry, UVMapping, Uint16BufferAttribute, Uint32BufferAttribute, Uint8BufferAttribute, Uint8ClampedBufferAttribute, Uniform, UniformsGroup, UniformsUtils, UnsignedInt101111Type, UnsignedInt248Type, UnsignedInt5999Type, UnsignedIntType, UnsignedShort4444Type, UnsignedShort5551Type, UnsignedShortType, VSMShadowMap, Vector2, VectorKeyframeTrack, VideoFrameTexture, VideoTexture, WebGL3DRenderTarget, WebGLArrayRenderTarget, WebGLCoordinateSystem, WebGPUCoordinateSystem, WebXRController, WireframeGeometry, WrapAroundEnding, ZeroCurvatureEnding, ZeroFactor, ZeroSlopeEnding, ZeroStencilOp, createCanvasElement, getConsoleFunction, log, setConsoleFunction, warn } from './three.core.js';
+import { WebGLRenderTarget, CubeTexture, Vector3, LinearFilter, RGBAFormat, FloatType, EquirectangularReflectionMapping, DataTexture, Matrix4, Color, Matrix3, Box3, FrontSide, BackSide, DoubleSide, warnOnce, HalfFloatType, NearestFilter, SRGBColorSpace, UnsignedByteType, MirroredRepeatWrapping, RepeatWrapping, AdditiveBlending, MultiplyBlending, NoBlending, RedFormat, RGFormat, RGBFormat, DataUtils, MathUtils, WebGLCoordinateSystem, NoToneMapping, PCFShadowMap, Vector4, error, Quaternion, VSMShadowMap, PCFSoftShadowMap, BasicShadowMap, NeutralToneMapping, AgXToneMapping, ACESFilmicToneMapping, CineonToneMapping, ReinhardToneMapping, LinearToneMapping, warn, ColorManagement } from './three.core.js';
+export * from './three.core.js';
+
+const BAKE_WIDTH = 64;
+const BAKE_HEIGHT = 32;
+
+const _origin = /*@__PURE__*/ new Vector3();
+const _color$1 = /*@__PURE__*/ new Color();
+const _pos = /*@__PURE__*/ new Vector3();
+const _target$1 = /*@__PURE__*/ new Vector3();
+const _box = /*@__PURE__*/ new Box3();
+const _worldMat = /*@__PURE__*/ new Matrix4();
+const _invMat = /*@__PURE__*/ new Matrix4();
+const _normalMat = /*@__PURE__*/ new Matrix3();
 
 /**
- * The browser objects three.js scripts expect, for scripts that run inside
- * Bevy, where there is no DOM.
+ * Cube render target compatible with `WebGLCubeRenderTarget` and `CubeCamera`.
+ */
+class BevyCubeRenderTarget extends WebGLRenderTarget {
+
+	constructor( size = 1, options = {} ) {
+
+		super( size, size, options );
+
+		this.isWebGLCubeRenderTarget = true;
+
+		const image = { width: size, height: size, depth: 1 };
+		this.texture = new CubeTexture( [ image, image, image, image, image, image ] );
+		this._setTextureOptions( options );
+		this.texture.isRenderTargetTexture = true;
+
+	}
+
+	fromEquirectangularTexture( renderer, texture ) {
+
+		this.texture.type = texture.type;
+		this.texture.colorSpace = texture.colorSpace;
+		this.texture.generateMipmaps = texture.generateMipmaps;
+		this.texture.minFilter = texture.minFilter;
+		this.texture.magFilter = texture.magFilter;
+		this.texture._bevySource = texture;
+		this.texture.needsUpdate = true;
+
+		return this;
+
+	}
+
+	clear() {}
+
+}
+
+/**
+ * Generates HDR environment maps for Bevy's GPU image-based lighting pipeline.
  *
- * The window is `globalThis`. Its document has a body, and elements keep their
- * children, attributes, and listeners but draw nothing. Each frame, Bevy calls
- * `__bevyFrame()` with the window size and input, which this module turns into
- * DOM events before it runs the animation frame callbacks.
+ * Equirectangular and cubemap inputs are forwarded directly to Bevy's GPU
+ * `GeneratedEnvironmentMapLight` filter, while `fromScene()` ray-bakes
+ * procedural studio scenes such as `RoomEnvironment` into an HDR equirectangular
+ * float texture synchronously so scripts can dispose the temporary scene right away.
  */
+class BevyPMREMGenerator {
 
-const _listeners = new WeakMap();
-const _frameCallbacks = new Map();
-const _animationLoops = new Set();
-const _frameEndCallbacks = new Set();
+	constructor( renderer ) {
 
-let _frameId = 0;
-let _pointerTarget = null;
-
-const _pointer = { x: 0, y: 0, buttons: 0 };
-const _modifiers = { altKey: false, ctrlKey: false, metaKey: false, shiftKey: false };
-
-// The `buttons` bit of each `button`: left, middle, right, back, forward.
-const BUTTON_BITS = [ 1, 4, 2, 8, 16 ];
-
-// `keyCode` for the keys scripts still check it for.
-const KEY_CODES = {
-	Backspace: 8, Tab: 9, Enter: 13, ShiftLeft: 16, ShiftRight: 16, ControlLeft: 17, ControlRight: 17,
-	AltLeft: 18, AltRight: 18, Escape: 27, Space: 32, PageUp: 33, PageDown: 34, End: 35, Home: 36,
-	ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46, MetaLeft: 91, MetaRight: 92
-};
-
-class BevyEvent {
-
-	constructor( type, init = {} ) {
-
-		Object.assign( this, init );
-
-		this.type = type;
-		this.bubbles = init.bubbles === true;
-		this.cancelable = init.cancelable === true;
-		this.defaultPrevented = false;
-		this.target = null;
-		this.currentTarget = null;
-		this.timeStamp = performance.now();
-
-		this._stopped = false;
-		this._stoppedImmediately = false;
+		this._renderer = renderer;
 
 	}
 
-	preventDefault() {
+	fromScene( scene, sigma = 0, near = 0.1, far = 100 ) {
 
-		if ( this.cancelable ) this.defaultPrevented = true;
+		const baked = bakeSceneEnvironment( scene, _origin.set( 0, 0, 0 ), near, far, sigma );
 
-	}
-
-	stopPropagation() {
-
-		this._stopped = true;
+		return createPMREMTarget( baked );
 
 	}
 
-	stopImmediatePropagation() {
+	fromEquirectangular( equirectangular ) {
 
-		this._stopped = true;
-		this._stoppedImmediately = true;
-
-	}
-
-	composedPath() {
-
-		return pathOf( this.target );
+		return createPMREMTarget( equirectangular );
 
 	}
 
-	getModifierState( key ) {
+	fromCubemap( cubemap ) {
 
-		const modifier = { Alt: 'altKey', Control: 'ctrlKey', Meta: 'metaKey', Shift: 'shiftKey' }[ key ];
-
-		return modifier !== undefined && this[ modifier ] === true;
+		return createPMREMTarget( cubemap );
 
 	}
+
+	compileCubemapShader() {}
+
+	compileEquirectangularShader() {}
+
+	dispose() {}
 
 }
 
-class BevyEventTarget {
-
-	addEventListener( type, listener, options ) {
-
-		addListener( this, type, listener, options );
-
-	}
-
-	removeEventListener( type, listener, options ) {
-
-		removeListener( this, type, listener, options );
-
-	}
-
-	dispatchEvent( event ) {
-
-		return dispatch( this, event );
-
-	}
-
-}
-
-class BevyText {
-
-	constructor( text ) {
-
-		this.nodeType = 3;
-		this.nodeName = '#text';
-		this.parentNode = null;
-		this.textContent = String( text );
-
-	}
-
-	get data() {
-
-		return this.textContent;
-
-	}
-
-	remove() {
-
-		if ( this.parentNode !== null ) this.parentNode.removeChild( this );
-
-	}
-
-}
-
-class BevyElement extends BevyEventTarget {
-
-	constructor( tagName, ownerDocument ) {
-
-		super();
-
-		this.nodeType = 1;
-		this.tagName = tagName.toUpperCase();
-		this.nodeName = this.tagName;
-		this.ownerDocument = ownerDocument;
-		this.parentNode = null;
-		this.childNodes = [];
-		this.style = createStyle();
-		this.dataset = {};
-		this.classList = new BevyClassList();
-		this.id = '';
-		this.textContent = '';
-		this.innerHTML = '';
-		this.tabIndex = -1;
-
-		this._attributes = new Map();
-
-	}
-
-	get children() {
-
-		return this.childNodes.filter( ( node ) => node.nodeType === 1 );
-
-	}
-
-	get parentElement() {
-
-		return this.parentNode instanceof BevyElement ? this.parentNode : null;
-
-	}
-
-	get firstChild() {
-
-		return this.childNodes[ 0 ] ?? null;
-
-	}
-
-	get lastChild() {
-
-		return this.childNodes[ this.childNodes.length - 1 ] ?? null;
-
-	}
-
-	get className() {
-
-		return [ ...this.classList ].join( ' ' );
-
-	}
-
-	set className( value ) {
-
-		this.classList = new BevyClassList( String( value ).split( /\s+/ ).filter( Boolean ) );
-
-	}
-
-	// Every element covers the window, like the full window canvas scripts make.
-
-	get clientWidth() {
-
-		return globalThis.innerWidth;
-
-	}
-
-	get clientHeight() {
-
-		return globalThis.innerHeight;
-
-	}
-
-	get offsetWidth() {
-
-		return globalThis.innerWidth;
-
-	}
-
-	get offsetHeight() {
-
-		return globalThis.innerHeight;
-
-	}
-
-	getBoundingClientRect() {
-
-		const width = globalThis.innerWidth;
-		const height = globalThis.innerHeight;
-
-		return { x: 0, y: 0, left: 0, top: 0, right: width, bottom: height, width, height };
-
-	}
-
-	appendChild( child ) {
-
-		return this.insertBefore( child, null );
-
-	}
-
-	insertBefore( child, reference ) {
-
-		if ( child.parentNode !== null ) child.parentNode.removeChild( child );
-
-		const index = reference === null ? -1 : this.childNodes.indexOf( reference );
-
-		if ( index === -1 ) this.childNodes.push( child );
-		else this.childNodes.splice( index, 0, child );
-
-		child.parentNode = this;
-
-		return child;
-
-	}
-
-	append( ...nodes ) {
-
-		for ( const node of nodes ) this.appendChild( toNode( node, this.ownerDocument ) );
-
-	}
-
-	prepend( ...nodes ) {
-
-		const first = this.firstChild;
-
-		for ( const node of nodes ) this.insertBefore( toNode( node, this.ownerDocument ), first );
-
-	}
-
-	removeChild( child ) {
-
-		const index = this.childNodes.indexOf( child );
-
-		if ( index !== -1 ) {
-
-			this.childNodes.splice( index, 1 );
-			child.parentNode = null;
-
-		}
-
-		return child;
-
-	}
-
-	replaceChildren( ...nodes ) {
-
-		for ( const child of [ ...this.childNodes ] ) this.removeChild( child );
-
-		this.append( ...nodes );
-
-	}
-
-	remove() {
-
-		if ( this.parentNode !== null ) this.parentNode.removeChild( this );
-
-	}
-
-	contains( node ) {
-
-		for ( let parent = node; parent; parent = parent.parentNode ) {
-
-			if ( parent === this ) return true;
-
-		}
-
-		return false;
-
-	}
-
-	getRootNode() {
-
-		return this.ownerDocument;
-
-	}
-
-	setAttribute( name, value ) {
-
-		value = String( value );
-
-		if ( name === 'id' ) this.id = value;
-		else if ( name === 'class' ) this.className = value;
-		else this._attributes.set( name, value );
-
-	}
-
-	getAttribute( name ) {
-
-		if ( name === 'id' ) return this.id || null;
-		if ( name === 'class' ) return this.className || null;
-
-		return this._attributes.get( name ) ?? null;
-
-	}
-
-	hasAttribute( name ) {
-
-		return this.getAttribute( name ) !== null;
-
-	}
-
-	removeAttribute( name ) {
-
-		if ( name === 'id' ) this.id = '';
-		else if ( name === 'class' ) this.className = '';
-		else this._attributes.delete( name );
-
-	}
-
-	querySelector( selector ) {
-
-		return find( this, selector, true )[ 0 ] ?? null;
-
-	}
-
-	querySelectorAll( selector ) {
-
-		return find( this, selector, false );
-
-	}
-
-	getElementsByTagName( name ) {
-
-		return find( this, name, false );
-
-	}
-
-	getElementsByClassName( name ) {
-
-		return find( this, '.' + name, false );
-
-	}
-
-	click() {
-
-		this.dispatchEvent( new BevyEvent( 'click', { bubbles: true, cancelable: true } ) );
-
-	}
-
-	focus() {}
-
-	blur() {}
-
-	setPointerCapture() {}
-
-	releasePointerCapture() {}
-
-	hasPointerCapture() {
-
-		return false;
-
-	}
-
-	requestPointerLock() {}
-
-	requestFullscreen() {
-
-		return Promise.resolve();
-
-	}
-
-}
-
-class BevyCanvas extends BevyElement {
-
-	constructor( ownerDocument ) {
-
-		super( 'canvas', ownerDocument );
-
-		this.width = 300;
-		this.height = 150;
-
-	}
-
-	getContext() {
-
-		return null;
-
-	}
-
-	toDataURL() {
-
-		return 'data:,';
-
-	}
-
-	toBlob( callback ) {
-
-		callback( null );
-
-	}
-
-}
-
-class BevyImage extends BevyElement {
-
-	constructor( ownerDocument ) {
-
-		super( 'img', ownerDocument );
-
-		this.width = 0;
-		this.height = 0;
-		this.naturalWidth = 0;
-		this.naturalHeight = 0;
-		this.complete = false;
-		this.crossOrigin = null;
-
-		this._src = '';
-
-	}
-
-	get src() {
-
-		return this._src;
-
-	}
-
-	// Bee cannot load images yet, so fail the way a missing image does, after the
-	// script has added its listeners.
-	set src( value ) {
-
-		this._src = String( value );
-
-		queueMicrotask( () => this.dispatchEvent( new BevyEvent( 'error' ) ) );
-
-	}
-
-	decode() {
-
-		return Promise.reject( new Error( 'bee cannot load images yet' ) );
-
-	}
-
-}
-
-class BevyDocument extends BevyEventTarget {
-
-	constructor() {
-
-		super();
-
-		this.nodeType = 9;
-		this.nodeName = '#document';
-		this.hidden = false;
-		this.visibilityState = 'visible';
-		this.readyState = 'complete';
-		this.pointerLockElement = null;
-		this.fullscreenElement = null;
-
-		this.documentElement = this.createElement( 'html' );
-		this.documentElement.parentNode = this;
-		this.head = this.documentElement.appendChild( this.createElement( 'head' ) );
-		this.body = this.documentElement.appendChild( this.createElement( 'body' ) );
-
-	}
-
-	get defaultView() {
-
-		return globalThis;
-
-	}
-
-	get activeElement() {
-
-		return this.body;
-
-	}
-
-	createElement( tagName ) {
-
-		switch ( tagName.toLowerCase() ) {
-
-			case 'canvas': return new BevyCanvas( this );
-			case 'img': return new BevyImage( this );
-			default: return new BevyElement( tagName, this );
-
-		}
-
-	}
-
-	createElementNS( namespace, tagName ) {
-
-		return this.createElement( tagName );
-
-	}
-
-	createTextNode( text ) {
-
-		return new BevyText( text );
-
-	}
-
-	getElementById( id ) {
-
-		return this.documentElement.querySelector( '#' + id );
-
-	}
-
-	querySelector( selector ) {
-
-		return this.documentElement.querySelector( selector );
-
-	}
-
-	querySelectorAll( selector ) {
-
-		return this.documentElement.querySelectorAll( selector );
-
-	}
-
-	getElementsByTagName( name ) {
-
-		return this.documentElement.getElementsByTagName( name );
-
-	}
-
-	hasFocus() {
-
-		return true;
-
-	}
-
-	exitPointerLock() {}
-
-	exitFullscreen() {
-
-		return Promise.resolve();
-
-	}
-
-}
-
-class BevyClassList {
-
-	constructor( names = [] ) {
-
-		this._names = new Set( names );
-
-	}
-
-	get length() {
-
-		return this._names.size;
-
-	}
-
-	add( ...names ) {
-
-		for ( const name of names ) this._names.add( name );
-
-	}
-
-	remove( ...names ) {
-
-		for ( const name of names ) this._names.delete( name );
-
-	}
-
-	toggle( name, force = ! this._names.has( name ) ) {
-
-		if ( force ) this._names.add( name );
-		else this._names.delete( name );
-
-		return force;
-
-	}
-
-	contains( name ) {
-
-		return this._names.has( name );
-
-	}
-
-	[ Symbol.iterator ]() {
-
-		return this._names.values();
-
-	}
-
-}
-
-/**
- * Makes `globalThis` the window, with a document and the Bevy frame hook. Later
- * calls do nothing.
- */
-function installBevyGlobals() {
-
-	if ( globalThis.document instanceof BevyDocument ) return;
-
-	const window = globalThis;
-	const host = window.__bevy ?? {};
-	const start = Date.now();
-
-	window.performance ??= { timeOrigin: start, now: () => Date.now() - start };
-
-	Object.assign( window, {
-		window,
-		self: window,
-		document: new BevyDocument(),
-		innerWidth: host.width ?? 1280,
-		innerHeight: host.height ?? 720,
-		devicePixelRatio: host.scale ?? 1,
-		scrollX: 0,
-		scrollY: 0,
-		pageXOffset: 0,
-		pageYOffset: 0,
-		location: { href: 'about:blank', origin: 'null', protocol: 'about:', host: '', hostname: '', pathname: 'blank', search: '', hash: '' },
-		addEventListener: ( type, listener, options ) => addListener( window, type, listener, options ),
-		removeEventListener: ( type, listener, options ) => removeListener( window, type, listener, options ),
-		dispatchEvent: ( event ) => dispatch( window, event ),
-		requestAnimationFrame,
-		cancelAnimationFrame,
-		getComputedStyle: ( element ) => element.style,
-		matchMedia: ( media ) => ( { media, matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} } ),
-		focus() {},
-		blur() {},
-		HTMLElement: BevyElement,
-		HTMLCanvasElement: BevyCanvas,
-		HTMLImageElement: BevyImage,
-		__bevyFrame: frame
+function createPMREMTarget( source ) {
+
+	const target = new WebGLRenderTarget( BAKE_WIDTH, BAKE_HEIGHT, {
+		type: FloatType,
+		format: RGBAFormat,
+		magFilter: LinearFilter,
+		minFilter: LinearFilter
 	} );
 
-	window.navigator ??= { userAgent: 'bee', language: 'en-US', languages: [ 'en-US' ], platform: '', hardwareConcurrency: 1, maxTouchPoints: 0 };
-	window.screen ??= { width: window.innerWidth, height: window.innerHeight, availWidth: window.innerWidth, availHeight: window.innerHeight };
+	target.texture.name = 'PMREM';
+	target.texture.isPMREMTexture = true;
+	target.texture.mapping = source?.mapping ?? EquirectangularReflectionMapping;
+	target.texture._bevySource = source;
+	target.texture.needsUpdate = true;
 
-	for ( const name of [ 'UIEvent', 'MouseEvent', 'PointerEvent', 'WheelEvent', 'KeyboardEvent' ] ) {
+	return target;
 
-		window[ name ] ??= class extends BevyEvent {};
+}
+
+/**
+ * Ray-bakes `scene` from `origin` into an HDR equirectangular `DataTexture`.
+ */
+function bakeSceneEnvironment( scene, origin, near = 0.1, far = 100, sigma = 0 ) {
+
+	scene.updateMatrixWorld( true );
+
+	const items = [];
+	const lights = [];
+	const ambient = [ 0, 0, 0 ];
+	const bg = scene.isScene === true && scene.background !== null && scene.background.isColor === true
+		? [ scene.background.r, scene.background.g, scene.background.b ]
+		: null;
+	const triCache = new WeakMap();
+
+	collectScene( scene, items, lights, ambient, triCache );
+
+	const ox = origin.x, oy = origin.y, oz = origin.z;
+	const data = new Float32Array( BAKE_WIDTH * BAKE_HEIGHT * 4 );
+	const out = [ 0, 0, 0 ];
+
+	for ( let y = 0; y < BAKE_HEIGHT; y ++ ) {
+
+		const v = ( y + 0.5 ) / BAKE_HEIGHT;
+		const lat = ( v - 0.5 ) * Math.PI;
+		const cosLat = Math.cos( lat );
+		const sinLat = Math.sin( lat );
+
+		for ( let x = 0; x < BAKE_WIDTH; x ++ ) {
+
+			const u = ( x + 0.5 ) / BAKE_WIDTH;
+			const lon = ( u - 0.5 ) * Math.PI * 2;
+			const dx = cosLat * Math.cos( lon );
+			const dy = sinLat;
+			const dz = cosLat * Math.sin( lon );
+
+			traceRay( ox, oy, oz, dx, dy, dz, near, far, items, lights, ambient, bg, out );
+
+			const offset = ( y * BAKE_WIDTH + x ) * 4;
+			data[ offset ] = out[ 0 ];
+			data[ offset + 1 ] = out[ 1 ];
+			data[ offset + 2 ] = out[ 2 ];
+			data[ offset + 3 ] = 1;
+
+		}
 
 	}
 
-}
+	if ( sigma > 0 ) blurEquirectangular( data, BAKE_WIDTH, BAKE_HEIGHT, sigma );
 
-function requestAnimationFrame( callback ) {
+	const texture = new DataTexture( data, BAKE_WIDTH, BAKE_HEIGHT, RGBAFormat, FloatType );
+	texture.mapping = EquirectangularReflectionMapping;
+	texture.magFilter = LinearFilter;
+	texture.minFilter = LinearFilter;
+	texture.needsUpdate = true;
 
-	_frameCallbacks.set( ++ _frameId, callback );
-
-	return _frameId;
-
-}
-
-function cancelAnimationFrame( id ) {
-
-	_frameCallbacks.delete( id );
+	return texture;
 
 }
 
-/**
- * Runs `callback( time )` every frame, after the animation frame callbacks.
- */
-function addAnimationLoop( callback ) {
+function collectScene( object, items, lights, ambient, triCache ) {
 
-	_animationLoops.add( callback );
+	if ( object.visible === false ) return;
 
-}
+	if ( object.isLight === true ) {
 
-function removeAnimationLoop( callback ) {
+		if ( object.isAmbientLight === true ) {
 
-	_animationLoops.delete( callback );
+			ambient[ 0 ] += object.color.r * object.intensity;
+			ambient[ 1 ] += object.color.g * object.intensity;
+			ambient[ 2 ] += object.color.b * object.intensity;
 
-}
+		} else if ( object.isHemisphereLight === true ) {
 
-/**
- * Runs `callback()` at the end of every frame, after the animation loops.
- */
-function addFrameEndCallback( callback ) {
-
-	_frameEndCallbacks.add( callback );
-
-}
-
-function removeFrameEndCallback( callback ) {
-
-	_frameEndCallbacks.delete( callback );
-
-}
-
-/**
- * Makes `element` receive pointer events, as the canvas that fills the window.
- */
-function setPointerTarget( element ) {
-
-	_pointerTarget = element;
-
-}
-
-/**
- * Bevy's frame hook. `json` has the window's size in CSS pixels, its scale, and
- * the input since the last frame, as `{ type: details }` objects with positions
- * and wheel deltas in CSS pixels.
- */
-function frame( json ) {
-
-	const { width, height, scale, events } = JSON.parse( json );
-
-	resize( width, height, scale );
-
-	for ( const event of events ) {
-
-		for ( const type in event ) input( type, event[ type ] );
-
-	}
-
-	const time = performance.now();
-	const callbacks = [ ..._frameCallbacks.values() ];
-
-	_frameCallbacks.clear();
-
-	for ( const callback of callbacks ) callback( time );
-	for ( const callback of _animationLoops ) callback( time );
-	for ( const callback of _frameEndCallbacks ) callback();
-
-}
-
-function resize( width, height, scale ) {
-
-	const window = globalThis;
-
-	if ( width === window.innerWidth && height === window.innerHeight && scale === window.devicePixelRatio ) return;
-
-	window.innerWidth = width;
-	window.innerHeight = height;
-	window.devicePixelRatio = scale;
-
-	dispatch( window, new BevyEvent( 'resize' ) );
-
-}
-
-function input( type, details ) {
-
-	const document = globalThis.document;
-	const target = _pointerTarget ?? document.body;
-
-	switch ( type ) {
-
-		case 'pointermove':
-			pointer( target, details, 'pointermove', 'mousemove' );
-			break;
-
-		case 'pointerdown':
-			_pointer.buttons |= BUTTON_BITS[ details.button ] ?? 0;
-			pointer( target, details, 'pointerdown', 'mousedown' );
-			if ( details.button === 2 ) pointer( target, details, 'contextmenu' );
-			break;
-
-		case 'pointerup':
-			_pointer.buttons &= ~ ( BUTTON_BITS[ details.button ] ?? 0 );
-			pointer( target, details, 'pointerup', 'mouseup' );
-			if ( details.button === 0 ) pointer( target, details, 'click' );
-			break;
-
-		case 'wheel':
-			pointer( target, { x: _pointer.x, y: _pointer.y, button: 0 }, 'wheel', null, {
-				deltaX: details.dx,
-				deltaY: details.dy,
-				deltaZ: 0,
-				deltaMode: 0
+			lights.push( {
+				kind: 0,
+				sr: object.color.r * object.intensity,
+				sg: object.color.g * object.intensity,
+				sb: object.color.b * object.intensity,
+				gr: object.groundColor.r * object.intensity,
+				gg: object.groundColor.g * object.intensity,
+				gb: object.groundColor.b * object.intensity
 			} );
-			break;
 
-		case 'keydown':
-		case 'keyup':
-			key( document.activeElement, type, details );
-			break;
+		} else if ( object.isDirectionalLight === true ) {
 
-	}
+			_pos.setFromMatrixPosition( object.matrixWorld );
+			if ( object.target !== undefined ) {
 
-}
-
-function pointer( target, { x, y, button = 0 }, type, mouseType = null, extra = {} ) {
-
-	const init = {
-		bubbles: true,
-		cancelable: true,
-		clientX: x,
-		clientY: y,
-		pageX: x,
-		pageY: y,
-		offsetX: x,
-		offsetY: y,
-		screenX: x,
-		screenY: y,
-		x,
-		y,
-		movementX: x - _pointer.x,
-		movementY: y - _pointer.y,
-		button,
-		buttons: _pointer.buttons,
-		pointerId: 1,
-		pointerType: 'mouse',
-		isPrimary: true,
-		pressure: _pointer.buttons === 0 ? 0 : 0.5,
-		..._modifiers,
-		...extra
-	};
-
-	_pointer.x = x;
-	_pointer.y = y;
-
-	dispatch( target, new BevyEvent( type, init ) );
-
-	if ( mouseType !== null ) dispatch( target, new BevyEvent( mouseType, init ) );
-
-}
-
-function key( target, type, { key, code, repeat } ) {
-
-	const down = type === 'keydown';
-
-	if ( key === 'Alt' ) _modifiers.altKey = down;
-	if ( key === 'Control' ) _modifiers.ctrlKey = down;
-	if ( key === 'Meta' || key === 'Super' ) _modifiers.metaKey = down;
-	if ( key === 'Shift' ) _modifiers.shiftKey = down;
-
-	const keyCode = KEY_CODES[ code ] ?? keyCodeOf( code );
-
-	dispatch( target, new BevyEvent( type, {
-		bubbles: true,
-		cancelable: true,
-		key,
-		code,
-		repeat,
-		keyCode,
-		which: keyCode,
-		location: 0,
-		..._modifiers
-	} ) );
-
-}
-
-function keyCodeOf( code ) {
-
-	if ( /^Key[A-Z]$/.test( code ) ) return code.charCodeAt( 3 );
-	if ( /^Digit\d$/.test( code ) ) return code.charCodeAt( 5 );
-	if ( /^F\d+$/.test( code ) ) return 111 + Number( code.slice( 1 ) );
-
-	return 0;
-
-}
-
-function addListener( target, type, listener, options = {} ) {
-
-	if ( listener === null || listener === undefined ) return;
-
-	const { capture = false, once = false } = typeof options === 'boolean' ? { capture: options } : options;
-
-	let types = _listeners.get( target );
-
-	if ( types === undefined ) _listeners.set( target, types = new Map() );
-
-	let entries = types.get( type );
-
-	if ( entries === undefined ) types.set( type, entries = [] );
-
-	if ( entries.some( ( entry ) => entry.listener === listener && entry.capture === capture ) ) return;
-
-	entries.push( { listener, capture, once } );
-
-}
-
-function removeListener( target, type, listener, options = {} ) {
-
-	const capture = typeof options === 'boolean' ? options : options.capture === true;
-	const entries = _listeners.get( target )?.get( type );
-
-	if ( entries === undefined ) return;
-
-	const index = entries.findIndex( ( entry ) => entry.listener === listener && entry.capture === capture );
-
-	if ( index !== -1 ) entries.splice( index, 1 );
-
-}
-
-/**
- * Dispatches `event` to `target`, through the capture, target, and bubble phases.
- */
-function dispatch( target, event ) {
-
-	if ( ! ( event instanceof BevyEvent ) ) event = new BevyEvent( event.type, event );
-
-	const path = pathOf( target );
-
-	event.target = target;
-
-	for ( let i = path.length - 1; i > 0 && ! event._stopped; i -- ) invoke( path[ i ], event, 'capture' );
-
-	if ( ! event._stopped ) invoke( target, event, 'target' );
-
-	for ( let i = 1; i < path.length && event.bubbles && ! event._stopped; i ++ ) invoke( path[ i ], event, 'bubble' );
-
-	event.currentTarget = null;
-
-	return ! event.defaultPrevented;
-
-}
-
-function invoke( node, event, phase ) {
-
-	event.currentTarget = node;
-
-	const entries = _listeners.get( node )?.get( event.type ) ?? [];
-
-	for ( const entry of [ ...entries ] ) {
-
-		if ( phase === 'capture' && ! entry.capture ) continue;
-		if ( phase === 'bubble' && entry.capture ) continue;
-
-		if ( entry.once ) removeListener( node, event.type, entry.listener, entry );
-
-		if ( typeof entry.listener === 'function' ) entry.listener.call( node, event );
-		else entry.listener.handleEvent( event );
-
-		if ( event._stoppedImmediately ) return;
-
-	}
-
-	// Handlers set as properties, such as `window.onresize`.
-	const handler = node[ 'on' + event.type ];
-
-	if ( phase !== 'capture' && typeof handler === 'function' ) handler.call( node, event );
-
-}
-
-// The target and its ancestors, ending with the window.
-function pathOf( target ) {
-
-	const path = [];
-
-	for ( let node = target; node; ) {
-
-		path.push( node );
-
-		if ( node === globalThis ) break;
-
-		node = node.nodeType === 9 ? globalThis : node.parentNode;
-
-	}
-
-	return path;
-
-}
-
-function find( root, selector, first ) {
-
-	const found = [];
-	const matches = matcher( selector.trim() );
-
-	const visit = ( element ) => {
-
-		for ( const child of element.childNodes ) {
-
-			if ( child.nodeType !== 1 ) continue;
-
-			if ( matches( child ) ) {
-
-				found.push( child );
-
-				if ( first ) return true;
+				_target$1.setFromMatrixPosition( object.target.matrixWorld );
+				_pos.sub( _target$1 );
 
 			}
 
-			if ( visit( child ) ) return true;
+			_pos.normalize();
+			lights.push( {
+				kind: 1,
+				dx: _pos.x, dy: _pos.y, dz: _pos.z,
+				r: object.color.r * object.intensity,
+				g: object.color.g * object.intensity,
+				b: object.color.b * object.intensity
+			} );
+
+		} else if ( object.isPointLight === true || object.isSpotLight === true ) {
+
+			_pos.setFromMatrixPosition( object.matrixWorld );
+			lights.push( {
+				kind: 2,
+				px: _pos.x, py: _pos.y, pz: _pos.z,
+				r: object.color.r * object.intensity,
+				g: object.color.g * object.intensity,
+				b: object.color.b * object.intensity,
+				distance: object.distance ?? 0,
+				decay: object.decay ?? 2
+			} );
 
 		}
 
-		return false;
+	} else if ( object.isMesh === true && object.geometry !== undefined && object.geometry.attributes.position !== undefined ) {
 
-	};
+		const geometry = object.geometry;
 
-	visit( root );
+		if ( geometry.boundingBox === null ) geometry.computeBoundingBox();
 
-	return found;
+		const material = Array.isArray( object.material ) ? object.material[ 0 ] : object.material;
+
+		if ( material !== undefined && material.visible !== false && geometry.boundingBox !== null ) {
+
+			if ( object.isInstancedMesh === true ) {
+
+				for ( let i = 0; i < object.count; i ++ ) {
+
+					object.getMatrixAt( i, _worldMat );
+					_worldMat.premultiply( object.matrixWorld );
+					const tint = object.instanceColor !== null ? _color$1.fromBufferAttribute( object.instanceColor, i ) : null;
+					pushItem( items, geometry, material, _worldMat, tint, triCache );
+
+				}
+
+			} else {
+
+				pushItem( items, geometry, material, object.matrixWorld, null, triCache );
+
+			}
+
+		}
+
+	}
+
+	const children = object.children;
+
+	for ( let i = 0, l = children.length; i < l; i ++ ) {
+
+		collectScene( children[ i ], items, lights, ambient, triCache );
+
+	}
 
 }
 
-// Matches `#id`, `.class`, `tag`, or `*`. Other selectors match nothing.
-function matcher( selector ) {
+function packTriangles( geometry, triCache ) {
 
-	if ( selector === '*' ) return () => true;
-	if ( /^#[\w-]+$/.test( selector ) ) return ( element ) => element.id === selector.slice( 1 );
-	if ( /^\.[\w-]+$/.test( selector ) ) return ( element ) => element.classList.contains( selector.slice( 1 ) );
-	if ( /^[a-z][\w-]*$/i.test( selector ) ) return ( element ) => element.tagName === selector.toUpperCase();
+	let packed = triCache.get( geometry );
+	if ( packed !== undefined ) return packed;
 
-	return () => false;
+	const pos = geometry.attributes.position;
+	const index = geometry.index;
+	const count = index !== null ? index.count : pos.count;
+	const tris = Math.floor( count / 3 );
+	packed = new Float32Array( tris * 12 );
+
+	for ( let t = 0; t < tris; t ++ ) {
+
+		const ia = index !== null ? index.getX( t * 3 ) : t * 3;
+		const ib = index !== null ? index.getX( t * 3 + 1 ) : t * 3 + 1;
+		const ic = index !== null ? index.getX( t * 3 + 2 ) : t * 3 + 2;
+
+		const ax = pos.getX( ia ), ay = pos.getY( ia ), az = pos.getZ( ia );
+		const e1x = pos.getX( ib ) - ax, e1y = pos.getY( ib ) - ay, e1z = pos.getZ( ib ) - az;
+		const e2x = pos.getX( ic ) - ax, e2y = pos.getY( ic ) - ay, e2z = pos.getZ( ic ) - az;
+
+		let nx = e1y * e2z - e1z * e2y;
+		let ny = e1z * e2x - e1x * e2z;
+		let nz = e1x * e2y - e1y * e2x;
+		const len = Math.hypot( nx, ny, nz ) || 1;
+		nx /= len; ny /= len; nz /= len;
+
+		const o = t * 12;
+		packed[ o ] = ax; packed[ o + 1 ] = ay; packed[ o + 2 ] = az;
+		packed[ o + 3 ] = e1x; packed[ o + 4 ] = e1y; packed[ o + 5 ] = e1z;
+		packed[ o + 6 ] = e2x; packed[ o + 7 ] = e2y; packed[ o + 8 ] = e2z;
+		packed[ o + 9 ] = nx; packed[ o + 10 ] = ny; packed[ o + 11 ] = nz;
+
+	}
+
+	triCache.set( geometry, packed );
+	return packed;
 
 }
 
-function toNode( node, document ) {
+function pushItem( items, geometry, material, worldMatrix, tint, triCache ) {
 
-	return typeof node === 'string' ? document.createTextNode( node ) : node;
+	if ( Math.abs( worldMatrix.determinant() ) < 1e-12 ) return;
 
-}
+	const inv = _invMat.copy( worldMatrix ).invert().elements;
+	const n = _normalMat.getNormalMatrix( worldMatrix ).elements;
+	_box.copy( geometry.boundingBox ).applyMatrix4( worldMatrix );
 
-function createStyle() {
+	const baseR = ( material.color !== undefined ? material.color.r : 1 ) * ( tint !== null ? tint.r : 1 );
+	const baseG = ( material.color !== undefined ? material.color.g : 1 ) * ( tint !== null ? tint.g : 1 );
+	const baseB = ( material.color !== undefined ? material.color.b : 1 ) * ( tint !== null ? tint.b : 1 );
+	const ei = material.emissiveIntensity ?? 1;
+	const emR = material.emissive !== undefined ? material.emissive.r * ei : 0;
+	const emG = material.emissive !== undefined ? material.emissive.g * ei : 0;
+	const emB = material.emissive !== undefined ? material.emissive.b * ei : 0;
+	const isBox = geometry.type === 'BoxGeometry';
+	const p = isBox ? geometry.parameters : null;
 
-	const style = {};
-
-	Object.defineProperties( style, {
-		setProperty: { value( name, value ) { this[ name ] = String( value ); } },
-		getPropertyValue: { value( name ) { return this[ name ] ?? ''; } },
-		removeProperty: { value( name ) { delete this[ name ]; } }
+	items.push( {
+		isBox,
+		hx: isBox ? ( p?.width ?? 1 ) * 0.5 : 0,
+		hy: isBox ? ( p?.height ?? 1 ) * 0.5 : 0,
+		hz: isBox ? ( p?.depth ?? 1 ) * 0.5 : 0,
+		tris: isBox ? null : packTriangles( geometry, triCache ),
+		side: material.side ?? FrontSide,
+		unlit: material.isMeshBasicMaterial === true,
+		baseR, baseG, baseB,
+		emR, emG, emB,
+		minX: _box.min.x, minY: _box.min.y, minZ: _box.min.z,
+		maxX: _box.max.x, maxY: _box.max.y, maxZ: _box.max.z,
+		// Column-major inverse world matrix elements (3x4 affine).
+		m0: inv[ 0 ], m1: inv[ 1 ], m2: inv[ 2 ],
+		m4: inv[ 4 ], m5: inv[ 5 ], m6: inv[ 6 ],
+		m8: inv[ 8 ], m9: inv[ 9 ], m10: inv[ 10 ],
+		m12: inv[ 12 ], m13: inv[ 13 ], m14: inv[ 14 ],
+		// Column-major 3x3 normal matrix elements.
+		n0: n[ 0 ], n1: n[ 1 ], n2: n[ 2 ],
+		n3: n[ 3 ], n4: n[ 4 ], n5: n[ 5 ],
+		n6: n[ 6 ], n7: n[ 7 ], n8: n[ 8 ]
 	} );
 
-	return style;
+}
+
+function rayHitsAabb( ox, oy, oz, invDx, invDy, invDz, minX, minY, minZ, maxX, maxY, maxZ, maxDist ) {
+
+	let t1 = ( minX - ox ) * invDx;
+	let t2 = ( maxX - ox ) * invDx;
+	let tmin = t1 < t2 ? t1 : t2;
+	let tmax = t1 > t2 ? t1 : t2;
+
+	t1 = ( minY - oy ) * invDy;
+	t2 = ( maxY - oy ) * invDy;
+	const tymin = t1 < t2 ? t1 : t2;
+	const tymax = t1 > t2 ? t1 : t2;
+	if ( tymin > tmin ) tmin = tymin;
+	if ( tymax < tmax ) tmax = tymax;
+
+	t1 = ( minZ - oz ) * invDz;
+	t2 = ( maxZ - oz ) * invDz;
+	const tzmin = t1 < t2 ? t1 : t2;
+	const tzmax = t1 > t2 ? t1 : t2;
+	if ( tzmin > tmin ) tmin = tzmin;
+	if ( tzmax < tmax ) tmax = tzmax;
+
+	return tmax >= 0 && tmin <= tmax && tmin < maxDist;
+
+}
+
+function traceRay( ox, oy, oz, dx, dy, dz, near, far, items, lights, ambient, bg, out ) {
+
+	const invDx = dx !== 0 ? 1 / dx : 1e30;
+	const invDy = dy !== 0 ? 1 / dy : 1e30;
+	const invDz = dz !== 0 ? 1 / dz : 1e30;
+
+	let bestDist = far;
+	let bestItem = null;
+	let bestNx = 0, bestNy = 1, bestNz = 0;
+
+	for ( let i = 0, l = items.length; i < l; i ++ ) {
+
+		const item = items[ i ];
+
+		if ( ! rayHitsAabb( ox, oy, oz, invDx, invDy, invDz, item.minX, item.minY, item.minZ, item.maxX, item.maxY, item.maxZ, bestDist ) ) continue;
+
+		// Transform ray to item's local space. Since world ray has unit direction,
+		// local ray parameter t equals world distance directly.
+		const lox = item.m0 * ox + item.m4 * oy + item.m8 * oz + item.m12;
+		const loy = item.m1 * ox + item.m5 * oy + item.m9 * oz + item.m13;
+		const loz = item.m2 * ox + item.m6 * oy + item.m10 * oz + item.m14;
+		const ldx = item.m0 * dx + item.m4 * dy + item.m8 * dz;
+		const ldy = item.m1 * dx + item.m5 * dy + item.m9 * dz;
+		const ldz = item.m2 * dx + item.m6 * dy + item.m10 * dz;
+
+		if ( item.isBox ) {
+
+			const hx = item.hx, hy = item.hy, hz = item.hz;
+			const ix = ldx !== 0 ? 1 / ldx : 1e30;
+			const iy = ldy !== 0 ? 1 / ldy : 1e30;
+			const iz = ldz !== 0 ? 1 / ldz : 1e30;
+
+			let t0x = ( - hx - lox ) * ix;
+			let t1x = ( hx - lox ) * ix;
+			let sx = -1;
+			if ( t0x > t1x ) { const tmp = t0x; t0x = t1x; t1x = tmp; sx = 1; }
+
+			let t0y = ( - hy - loy ) * iy;
+			let t1y = ( hy - loy ) * iy;
+			let sy = -1;
+			if ( t0y > t1y ) { const tmp = t0y; t0y = t1y; t1y = tmp; sy = 1; }
+
+			let t0z = ( - hz - loz ) * iz;
+			let t1z = ( hz - loz ) * iz;
+			let sz = -1;
+			if ( t0z > t1z ) { const tmp = t0z; t0z = t1z; t1z = tmp; sz = 1; }
+
+			let tNear = t0x, nearAxis = 0;
+			if ( t0y > tNear ) { tNear = t0y; nearAxis = 1; }
+			if ( t0z > tNear ) { tNear = t0z; nearAxis = 2; }
+
+			let tFar = t1x, farAxis = 0;
+			if ( t1y < tFar ) { tFar = t1y; farAxis = 1; }
+			if ( t1z < tFar ) { tFar = t1z; farAxis = 2; }
+
+			if ( tNear > tFar ) continue;
+
+			let t = -1, axis = 0, exit = false;
+			if ( item.side === BackSide ) {
+
+				t = tFar; axis = farAxis; exit = true;
+
+			} else if ( item.side === FrontSide ) {
+
+				t = tNear; axis = nearAxis;
+
+			} else if ( tNear >= near ) {
+
+				t = tNear; axis = nearAxis;
+
+			} else {
+
+				t = tFar; axis = farAxis; exit = true;
+
+			}
+
+			if ( t >= near && t < bestDist ) {
+
+				let lnx = 0, lny = 0, lnz = 0;
+				if ( axis === 0 ) lnx = exit ? - sx : sx;
+				else if ( axis === 1 ) lny = exit ? - sy : sy;
+				else lnz = exit ? - sz : sz;
+
+				let wnx = item.n0 * lnx + item.n3 * lny + item.n6 * lnz;
+				let wny = item.n1 * lnx + item.n4 * lny + item.n7 * lnz;
+				let wnz = item.n2 * lnx + item.n5 * lny + item.n8 * lnz;
+				const len = Math.hypot( wnx, wny, wnz ) || 1;
+				wnx /= len; wny /= len; wnz /= len;
+				if ( wnx * dx + wny * dy + wnz * dz > 0 ) { wnx = - wnx; wny = - wny; wnz = - wnz; }
+
+				bestDist = t;
+				bestItem = item;
+				bestNx = wnx; bestNy = wny; bestNz = wnz;
+
+			}
+
+		} else {
+
+			const tris = item.tris;
+			const side = item.side;
+
+			for ( let o = 0, len = tris.length; o < len; o += 12 ) {
+
+				const ax = tris[ o ], ay = tris[ o + 1 ], az = tris[ o + 2 ];
+				const e1x = tris[ o + 3 ], e1y = tris[ o + 4 ], e1z = tris[ o + 5 ];
+				const e2x = tris[ o + 6 ], e2y = tris[ o + 7 ], e2z = tris[ o + 8 ];
+
+				const px = ldy * e2z - ldz * e2y;
+				const py = ldz * e2x - ldx * e2z;
+				const pz = ldx * e2y - ldy * e2x;
+				const det = e1x * px + e1y * py + e1z * pz;
+
+				if ( side === FrontSide && det <= 1e-9 ) continue;
+				if ( side === BackSide && det >= -1e-9 ) continue;
+				if ( side === DoubleSide && Math.abs( det ) <= 1e-9 ) continue;
+
+				const invDet = 1 / det;
+				const tx = lox - ax, ty = loy - ay, tz = loz - az;
+				const u = ( tx * px + ty * py + tz * pz ) * invDet;
+				if ( u < 0 || u > 1 ) continue;
+
+				const qx = ty * e1z - tz * e1y;
+				const qy = tz * e1x - tx * e1z;
+				const qz = tx * e1y - ty * e1x;
+				const v = ( ldx * qx + ldy * qy + ldz * qz ) * invDet;
+				if ( v < 0 || u + v > 1 ) continue;
+
+				const t = ( e2x * qx + e2y * qy + e2z * qz ) * invDet;
+				if ( t >= near && t < bestDist ) {
+
+					const lnx = tris[ o + 9 ], lny = tris[ o + 10 ], lnz = tris[ o + 11 ];
+					let wnx = item.n0 * lnx + item.n3 * lny + item.n6 * lnz;
+					let wny = item.n1 * lnx + item.n4 * lny + item.n7 * lnz;
+					let wnz = item.n2 * lnx + item.n5 * lny + item.n8 * lnz;
+					const nLen = Math.hypot( wnx, wny, wnz ) || 1;
+					wnx /= nLen; wny /= nLen; wnz /= nLen;
+					if ( wnx * dx + wny * dy + wnz * dz > 0 ) { wnx = - wnx; wny = - wny; wnz = - wnz; }
+
+					bestDist = t;
+					bestItem = item;
+					bestNx = wnx; bestNy = wny; bestNz = wnz;
+
+				}
+
+			}
+
+		}
+
+	}
+
+	if ( bestItem === null ) {
+
+		if ( bg !== null ) { out[ 0 ] = bg[ 0 ]; out[ 1 ] = bg[ 1 ]; out[ 2 ] = bg[ 2 ]; }
+		else { out[ 0 ] = 0; out[ 1 ] = 0; out[ 2 ] = 0; }
+		return;
+
+	}
+
+	if ( bestItem.unlit ) {
+
+		out[ 0 ] = bestItem.baseR;
+		out[ 1 ] = bestItem.baseG;
+		out[ 2 ] = bestItem.baseB;
+		return;
+
+	}
+
+	const hx = ox + dx * bestDist;
+	const hy = oy + dy * bestDist;
+	const hz = oz + dz * bestDist;
+	let ir = ambient[ 0 ], ig = ambient[ 1 ], ib = ambient[ 2 ];
+
+	for ( let i = 0, l = lights.length; i < l; i ++ ) {
+
+		const light = lights[ i ];
+
+		if ( light.kind === 0 ) {
+
+			const w = 0.5 * bestNy + 0.5;
+			ir += light.gr + ( light.sr - light.gr ) * w;
+			ig += light.gg + ( light.sg - light.gg ) * w;
+			ib += light.gb + ( light.sb - light.gb ) * w;
+
+		} else if ( light.kind === 1 ) {
+
+			const ndotl = bestNx * light.dx + bestNy * light.dy + bestNz * light.dz;
+			if ( ndotl > 0 ) {
+
+				ir += light.r * ndotl;
+				ig += light.g * ndotl;
+				ib += light.b * ndotl;
+
+			}
+
+		} else {
+
+			const lx = light.px - hx, ly = light.py - hy, lz = light.pz - hz;
+			const distSq = Math.max( 1e-4, lx * lx + ly * ly + lz * lz );
+			const dist = Math.sqrt( distSq );
+			const ndotl = ( bestNx * lx + bestNy * ly + bestNz * lz ) / dist;
+
+			if ( ndotl > 0 ) {
+
+				let atten = light.decay === 2 ? 1 / distSq : 1 / Math.pow( dist, light.decay );
+				if ( light.distance > 0 ) {
+
+					const r = dist / light.distance;
+					const r4 = r * r * r * r;
+					const ratio = r4 < 1 ? r4 : 1;
+					const factor = 1 - ratio;
+					atten *= factor * factor;
+
+				}
+
+				const scale = ndotl * atten;
+				ir += light.r * scale;
+				ig += light.g * scale;
+				ib += light.b * scale;
+
+			}
+
+		}
+
+	}
+
+	const invPi = 1 / Math.PI;
+	out[ 0 ] = bestItem.emR + bestItem.baseR * ir * invPi;
+	out[ 1 ] = bestItem.emG + bestItem.baseG * ig * invPi;
+	out[ 2 ] = bestItem.emB + bestItem.baseB * ib * invPi;
+
+}
+
+function blurEquirectangular( data, width, height, sigma ) {
+
+	const radius = Math.min( 3, Math.max( 1, Math.round( sigma * width * 0.25 ) ) );
+	const copy = new Float32Array( data );
+
+	for ( let y = 0; y < height; y ++ ) {
+
+		for ( let x = 0; x < width; x ++ ) {
+
+			let r = 0, g = 0, b = 0, wSum = 0;
+
+			for ( let dy = - radius; dy <= radius; dy ++ ) {
+
+				const ny = Math.min( height - 1, Math.max( 0, y + dy ) );
+
+				for ( let dx = - radius; dx <= radius; dx ++ ) {
+
+					const nx = ( x + dx + width ) % width;
+					const w = 1 / ( 1 + dx * dx + dy * dy );
+					const idx = ( ny * width + nx ) * 4;
+					r += copy[ idx ] * w;
+					g += copy[ idx + 1 ] * w;
+					b += copy[ idx + 2 ] * w;
+					wSum += w;
+
+				}
+
+			}
+
+			const out = ( y * width + x ) * 4;
+			data[ out ] = r / wSum;
+			data[ out + 1 ] = g / wSum;
+			data[ out + 2 ] = b / wSum;
+
+		}
+
+	}
 
 }
 
 const SIDES = { [ BackSide ]: 'back', [ DoubleSide ]: 'double' };
 const WRAPS = { [ RepeatWrapping ]: 'repeat', [ MirroredRepeatWrapping ]: 'mirror' };
-const CHANNELS = { [ RGBAFormat ]: 4, [ RGFormat ]: 2, [ RedFormat ]: 1 };
+const CHANNELS = { [ RGBAFormat ]: 4, [ RGBFormat ]: 3, [ RGFormat ]: 2, [ RedFormat ]: 1 };
 const TOPOLOGIES = { triangles: 'triangles', wireframe: 'lines', lines: 'lines', lineStrip: 'lineStrip', lineLoop: 'lineStrip', points: 'points' };
 const IDENTITY_UV = [ 1, 0, 0, 1, 0, 0 ];
 const WHITE = { r: 1, g: 1, b: 1 };
@@ -1079,6 +689,8 @@ class BevyResources {
 		this._geometries = new WeakMap();
 		this._materials = new WeakMap();
 		this._textures = new WeakMap();
+		this._renderTargets = new WeakMap();
+		this._derived = new WeakMap();
 		this._live = new Set();
 		this._stamp = 0;
 
@@ -1100,7 +712,7 @@ class BevyResources {
 	 * Returns the handle of `geometry` drawn by `object` with `material`, or
 	 * `null` if there is nothing to draw.
 	 */
-	geometry( object, geometry, material, group, pointSize ) {
+	geometry( object, geometry, material, group, pointSize, drawRangeOverride = null ) {
 
 		const { attributes, index } = geometry;
 		const position = attributes.position;
@@ -1109,8 +721,10 @@ class BevyResources {
 
 		const mode = modeOf( object, material );
 		const count = index !== null ? index.count : position.count;
-		let start = Math.max( geometry.drawRange.start, 0 );
-		let end = Math.min( count, geometry.drawRange.start + geometry.drawRange.count );
+		let start = drawRangeOverride !== null ? drawRangeOverride.start : Math.max( geometry.drawRange.start, 0 );
+		let end = drawRangeOverride !== null
+			? Math.min( count, drawRangeOverride.start + drawRangeOverride.count )
+			: Math.min( count, geometry.drawRange.start + geometry.drawRange.count );
 
 		if ( group !== null ) {
 
@@ -1123,10 +737,20 @@ class BevyResources {
 
 		const normal = mode === 'points' ? undefined : matching( attributes.normal, position );
 		const uv = TOPOLOGIES[ mode ] === 'triangles' ? matching( attributes.uv, position ) : undefined;
+		const uv1 = TOPOLOGIES[ mode ] === 'triangles' ? matching( attributes.uv1 ?? attributes.uv2, position ) : undefined;
+		const tangent = TOPOLOGIES[ mode ] === 'triangles' ? matching( attributes.tangent, position ) : undefined;
 		const color = material.vertexColors === true ? matching( attributes.color, position ) : undefined;
-		const normalColors = material.isMeshNormalMaterial === true && normal !== undefined;
+		const skinned = object.isSkinnedMesh === true && matching( attributes.skinIndex, position ) !== undefined && matching( attributes.skinWeight, position ) !== undefined;
+		const skinIndex = skinned ? attributes.skinIndex : undefined;
+		const skinWeight = skinned ? attributes.skinWeight : undefined;
+		const morphPos = TOPOLOGIES[ mode ] === 'triangles' ? geometry.morphAttributes?.position : undefined;
+		const morphCount = Array.isArray( morphPos ) ? morphPos.length : 0;
+		const normalColors = material.isMeshNormalMaterial === true && mode !== 'points';
 		const flat = material.flatShading === true && mode === 'triangles';
-		const key = [ mode, color !== undefined, normalColors, flat, group?.start, group?.count ].join( ' ' );
+		const key = [
+			mode, color !== undefined, normalColors, flat, skinned, morphCount,
+			start, end, pointSize
+		].join( ' ' );
 
 		const record = this._record( this._geometries, geometry );
 		const parts = record.parts ??= new Map();
@@ -1141,25 +765,70 @@ class BevyResources {
 
 		const state = [
 			index, versionOf( index ), position, versionOf( position ), normal, versionOf( normal ),
-			uv, versionOf( uv ), color, versionOf( color ), start, end, pointSize
+			uv, versionOf( uv ), uv1, versionOf( uv1 ), tangent, versionOf( tangent ),
+			color, versionOf( color ), skinIndex, versionOf( skinIndex ), skinWeight, versionOf( skinWeight ),
+			morphCount, morphCount > 0 ? versionOf( morphPos[ 0 ] ) : -1, start, end, pointSize
 		];
 
 		if ( sameState( state, part.state ) === false ) {
 
 			part.state = state;
 
-			const description = { topology: TOPOLOGIES[ mode ], flat, pointSize };
-			const normals = normal !== undefined ? floats( normal, 3 ) : null;
-			const colors = color !== undefined ? floats( color, 4 ) : normalColors ? colorsOf( normals ) : null;
+			let posFloats = floats( position, 3 );
+			let normFloats = normal !== undefined ? floats( normal, 3 ) : null;
+			let uvFloats = uv !== undefined ? floats( uv, 2 ) : null;
+			let uv1Floats = uv1 !== undefined ? floats( uv1, 2 ) : null;
+			let tangentFloats = tangent !== undefined ? floats( tangent, 4 ) : null;
+			let indices = indicesOf( geometry, mode, start, end );
+			let colorFloats = color !== undefined ? floats( color, 4 ) : null;
+			const jointInts = skinIndex !== undefined ? jointsOf( skinIndex ) : null;
+			const weightFloats = skinWeight !== undefined ? weightsOf( skinWeight ) : null;
+			const morphFloats = morphCount > 0 && ! flat
+				? morphsOf( geometry, posFloats, normFloats )
+				: null;
+
+			if ( normalColors && colorFloats === null ) {
+
+				if ( flat ) {
+
+					const expanded = expandFlatNormals( posFloats, uvFloats, uv1Floats, indices );
+					posFloats = expanded.positions;
+					normFloats = expanded.normals;
+					uvFloats = expanded.uvs;
+					uv1Floats = expanded.uv1s;
+					tangentFloats = null;
+					indices = null;
+
+				} else if ( normFloats === null ) {
+
+					normFloats = computeSmoothNormals( posFloats, indices );
+
+				}
+
+				colorFloats = colorsOf( normFloats );
+
+			}
+
+			const description = {
+				topology: TOPOLOGIES[ mode ],
+				flat: flat && ! normalColors,
+				pointSize,
+				morphTargets: morphFloats !== null ? morphCount : 0
+			};
 
 			this._host.geometry(
 				part.handle,
 				JSON.stringify( description ),
-				floats( position, 3 ),
-				normals,
-				uv !== undefined ? floats( uv, 2 ) : null,
-				colors,
-				indicesOf( geometry, mode, start, end )
+				posFloats,
+				normFloats,
+				uvFloats,
+				uv1Floats,
+				tangentFloats,
+				colorFloats,
+				jointInts,
+				weightFloats,
+				morphFloats,
+				indices
 			);
 
 		}
@@ -1181,15 +850,16 @@ class BevyResources {
 
 			record.stamp = this._stamp;
 
-			const map = this.texture( material.map );
+			const maps = this._materialMaps( material );
 			const json = JSON.stringify( describeMaterial( material ) );
+			const mapsKey = maps.join( ',' );
 
-			if ( json !== record.json || map !== record.map ) {
+			if ( json !== record.json || mapsKey !== record.mapsKey ) {
 
 				record.json = json;
-				record.map = map;
+				record.mapsKey = mapsKey;
 
-				this._host.material( record.handle, json, map );
+				this._host.material( record.handle, json, maps );
 
 			}
 
@@ -1206,42 +876,309 @@ class BevyResources {
 	texture( texture ) {
 
 		if ( texture === null || texture === undefined ) return null;
+		if ( texture._bevySource !== undefined ) return this.texture( texture._bevySource );
+		if ( texture._bevyRenderTarget !== undefined ) return this.renderTarget( texture._bevyRenderTarget );
 
 		const record = this._record( this._textures, texture );
 
 		record.handle ??= this._allocate( record );
 
-		if ( record.version !== texture.version ) {
+		const canvasVersion = texture.image?._canvasVersion ?? 0;
+		const versionKey = `${ texture.version }:${ canvasVersion }`;
 
-			record.version = texture.version;
+		if ( record.version !== versionKey ) {
 
-			const pixels = pixelsOf( texture );
+			record.version = versionKey;
 
-			record.ready = pixels !== null;
+			const payload = extractTexture( texture );
 
-			if ( record.ready ) {
+			record.ready = payload !== null;
 
-				const description = {
-					width: texture.image.width,
-					height: texture.image.height,
-					srgb: texture.colorSpace === SRGBColorSpace,
-					flipY: texture.flipY,
-					wrapS: WRAPS[ texture.wrapS ] ?? 'clamp',
-					wrapT: WRAPS[ texture.wrapT ] ?? 'clamp',
-					nearest: texture.magFilter === NearestFilter
-				};
+			if ( payload !== null ) {
 
-				this._host.texture( record.handle, JSON.stringify( description ), pixels );
+				this._host.texture( record.handle, JSON.stringify( payload.description ), payload.bytes );
 
 			} else {
 
-				warnOnce( 'THREE.BevyRenderer: Only data textures can be drawn so far. Other textures are ignored.' );
+				warnOnce( 'THREE.BevyRenderer: Unsupported texture image source skipped.' );
 
 			}
 
 		}
 
 		return record.ready ? record.handle : null;
+
+	}
+
+	/**
+	 * Allocates or updates a 2D offscreen `WebGLRenderTarget` texture in Bevy.
+	 */
+	renderTarget( target ) {
+
+		if ( target === null || target === undefined ) return null;
+
+		target.texture._bevyRenderTarget = target;
+
+		const record = this._record( this._renderTargets, target );
+		record.handle ??= this._allocate( record );
+
+		const hdr = target.texture.type === FloatType || target.texture.type === HalfFloatType;
+		const key = `${ target.width }x${ target.height }:${ hdr }:${ target.texture.magFilter === NearestFilter }`;
+
+		if ( record.key !== key ) {
+
+			record.key = key;
+			const description = {
+				kind: 'renderTarget',
+				format: hdr ? 'rgba32f' : 'rgba8',
+				mime: null,
+				width: Math.max( 1, target.width ),
+				height: Math.max( 1, target.height ),
+				srgb: ! hdr && target.texture.colorSpace === SRGBColorSpace,
+				flipY: false,
+				wrapS: WRAPS[ target.texture.wrapS ] ?? 'clamp',
+				wrapT: WRAPS[ target.texture.wrapT ] ?? 'clamp',
+				nearest: target.texture.magFilter === NearestFilter
+			};
+			this._host.texture( record.handle, JSON.stringify( description ), null );
+
+		}
+
+		return record.handle;
+
+	}
+
+	_materialMaps( material ) {
+
+		const physical = material.isMeshPhysicalMaterial === true;
+
+		return [
+			this._baseColorMap( material.map, material.alphaMap ),
+			this.texture( material.emissiveMap ),
+			this._metallicRoughnessMap( material.roughnessMap, material.metalnessMap ),
+			this._normalMap( material.normalMap, material.normalScale ),
+			this.texture( material.aoMap ),
+			physical ? this.texture( material.clearcoatMap ) : null,
+			physical ? this.texture( material.clearcoatRoughnessMap ) : null,
+			physical ? this.texture( material.clearcoatNormalMap ) : null,
+			physical ? this.texture( material.transmissionMap ) : null,
+			physical ? this.texture( material.thicknessMap ) : null,
+			physical ? this.texture( material.specularIntensityMap ) : null,
+			physical ? this.texture( material.specularColorMap ) : null,
+			physical ? this.texture( material.anisotropyMap ) : null,
+			this.texture( material.displacementMap ?? material.bumpMap )
+		];
+
+	}
+
+	_baseColorMap( map, alphaMap ) {
+
+		if ( alphaMap === null || alphaMap === undefined ) return this.texture( map );
+
+		const alphaPixels = cpuRgba8( alphaMap );
+		if ( alphaPixels === null ) return this.texture( map );
+
+		const owner = map ?? alphaMap;
+		const mapPixels = map !== null && map !== undefined ? cpuRgba8( map ) : null;
+		if ( map !== null && map !== undefined && mapPixels === null ) return this.texture( map );
+
+		const width = mapPixels !== null ? mapPixels.width : alphaPixels.width;
+		const height = mapPixels !== null ? mapPixels.height : alphaPixels.height;
+		const key = `alpha:${ map?.id ?? -1 }@${ map?.version ?? -1 }:${ alphaMap.id }@${ alphaMap.version }`;
+
+		return this._derivedTexture( owner, key, () => {
+
+			const out = new Uint8Array( width * height * 4 );
+
+			for ( let y = 0; y < height; y ++ ) {
+
+				for ( let x = 0; x < width; x ++ ) {
+
+					const u = ( x + 0.5 ) / width;
+					const v = ( y + 0.5 ) / height;
+					const aSample = sampleRgba8( alphaPixels, u, v );
+					const idx = ( y * width + x ) * 4;
+
+					if ( mapPixels !== null ) {
+
+						const cSample = sampleRgba8( mapPixels, u, v );
+						out[ idx ] = cSample[ 0 ];
+						out[ idx + 1 ] = cSample[ 1 ];
+						out[ idx + 2 ] = cSample[ 2 ];
+						out[ idx + 3 ] = Math.round( ( cSample[ 3 ] * aSample[ 1 ] ) / 255 );
+
+					} else {
+
+						out[ idx ] = 255;
+						out[ idx + 1 ] = 255;
+						out[ idx + 2 ] = 255;
+						out[ idx + 3 ] = aSample[ 1 ];
+
+					}
+
+				}
+
+			}
+
+			const ref = map ?? alphaMap;
+			return {
+				description: {
+					kind: 'raw',
+					format: 'rgba8',
+					mime: null,
+					width,
+					height,
+					srgb: map !== null && map !== undefined ? map.colorSpace === SRGBColorSpace : false,
+					flipY: false,
+					wrapS: WRAPS[ ref.wrapS ] ?? 'clamp',
+					wrapT: WRAPS[ ref.wrapT ] ?? 'clamp',
+					nearest: ref.magFilter === NearestFilter
+				},
+				bytes: out
+			};
+
+		} );
+
+	}
+
+	_metallicRoughnessMap( roughnessMap, metalnessMap ) {
+
+		const hasRough = roughnessMap !== null && roughnessMap !== undefined;
+		const hasMetal = metalnessMap !== null && metalnessMap !== undefined;
+
+		if ( ! hasRough && ! hasMetal ) return null;
+		if ( hasRough && hasMetal && roughnessMap === metalnessMap ) return this.texture( roughnessMap );
+
+		const rPixels = hasRough ? cpuRgba8( roughnessMap ) : null;
+		const mPixels = hasMetal ? cpuRgba8( metalnessMap ) : null;
+
+		if ( ( hasRough && rPixels === null ) || ( hasMetal && mPixels === null ) ) {
+
+			return this.texture( roughnessMap ?? metalnessMap );
+
+		}
+
+		const owner = roughnessMap ?? metalnessMap;
+		const width = Math.max( rPixels?.width ?? 1, mPixels?.width ?? 1 );
+		const height = Math.max( rPixels?.height ?? 1, mPixels?.height ?? 1 );
+		const key = `mr:${ roughnessMap?.id ?? -1 }@${ roughnessMap?.version ?? -1 }:${ metalnessMap?.id ?? -1 }@${ metalnessMap?.version ?? -1 }`;
+
+		return this._derivedTexture( owner, key, () => {
+
+			const out = new Uint8Array( width * height * 4 );
+
+			for ( let y = 0; y < height; y ++ ) {
+
+				for ( let x = 0; x < width; x ++ ) {
+
+					const u = ( x + 0.5 ) / width;
+					const v = ( y + 0.5 ) / height;
+					const roughG = rPixels !== null ? sampleRgba8( rPixels, u, v )[ 1 ] : 255;
+					const metalB = mPixels !== null ? sampleRgba8( mPixels, u, v )[ 2 ] : 255;
+					const idx = ( y * width + x ) * 4;
+					out[ idx ] = 255;
+					out[ idx + 1 ] = roughG;
+					out[ idx + 2 ] = metalB;
+					out[ idx + 3 ] = 255;
+
+				}
+
+			}
+
+			return {
+				description: {
+					kind: 'raw',
+					format: 'rgba8',
+					mime: null,
+					width,
+					height,
+					srgb: false,
+					flipY: false,
+					wrapS: WRAPS[ owner.wrapS ] ?? 'clamp',
+					wrapT: WRAPS[ owner.wrapT ] ?? 'clamp',
+					nearest: owner.magFilter === NearestFilter
+				},
+				bytes: out
+			};
+
+		} );
+
+	}
+
+	_normalMap( normalMap, normalScale ) {
+
+		if ( normalMap === null || normalMap === undefined ) return null;
+
+		const sx = normalScale?.x ?? 1;
+		const sy = Math.abs( normalScale?.y ?? 1 );
+
+		if ( Math.abs( sx - 1 ) <= 1e-4 && Math.abs( sy - 1 ) <= 1e-4 ) {
+
+			return this.texture( normalMap );
+
+		}
+
+		const pixels = cpuRgba8( normalMap );
+		if ( pixels === null ) return this.texture( normalMap );
+
+		const key = `nm:${ normalMap.id }@${ normalMap.version }:${ sx.toFixed( 4 ) }:${ sy.toFixed( 4 ) }`;
+
+		return this._derivedTexture( normalMap, key, () => {
+
+			const { width, height, data } = pixels;
+			const out = new Uint8Array( data.length );
+
+			for ( let i = 0; i < data.length; i += 4 ) {
+
+				let nx = ( data[ i ] / 255 * 2 - 1 ) * sx;
+				let ny = ( data[ i + 1 ] / 255 * 2 - 1 ) * sy;
+				let nz = data[ i + 2 ] / 255 * 2 - 1;
+				const len = Math.hypot( nx, ny, nz ) || 1;
+				nx /= len; ny /= len; nz /= len;
+				out[ i ] = Math.round( ( nx * 0.5 + 0.5 ) * 255 );
+				out[ i + 1 ] = Math.round( ( ny * 0.5 + 0.5 ) * 255 );
+				out[ i + 2 ] = Math.round( ( nz * 0.5 + 0.5 ) * 255 );
+				out[ i + 3 ] = 255;
+
+			}
+
+			return {
+				description: {
+					kind: 'raw',
+					format: 'rgba8',
+					mime: null,
+					width,
+					height,
+					srgb: false,
+					flipY: false,
+					wrapS: WRAPS[ normalMap.wrapS ] ?? 'clamp',
+					wrapT: WRAPS[ normalMap.wrapT ] ?? 'clamp',
+					nearest: normalMap.magFilter === NearestFilter
+				},
+				bytes: out
+			};
+
+		} );
+
+	}
+
+	_derivedTexture( owner, key, build ) {
+
+		const record = this._record( this._derived, owner );
+		const map = record.derived ??= new Map();
+		let entry = map.get( key );
+
+		if ( entry === undefined ) {
+
+			const handle = this._allocate( record );
+			const { description, bytes } = build();
+			this._host.texture( handle, JSON.stringify( description ), bytes );
+			entry = handle;
+			map.set( key, entry );
+
+		}
+
+		return entry;
 
 	}
 
@@ -1255,6 +1192,8 @@ class BevyResources {
 		this._geometries = new WeakMap();
 		this._materials = new WeakMap();
 		this._textures = new WeakMap();
+		this._renderTargets = new WeakMap();
+		this._derived = new WeakMap();
 
 	}
 
@@ -1291,7 +1230,7 @@ class BevyResources {
 
 		target.removeEventListener( 'dispose', this._onDispose );
 
-		for ( const records of [ this._geometries, this._materials, this._textures ] ) {
+		for ( const records of [ this._geometries, this._materials, this._textures, this._renderTargets, this._derived ] ) {
 
 			const record = records.get( target );
 
@@ -1386,6 +1325,111 @@ function floats( attribute, size ) {
 
 }
 
+function jointsOf( attribute ) {
+
+	const count = attribute.count;
+	const values = new Uint32Array( count * 4 );
+
+	for ( let i = 0; i < count; i ++ ) {
+
+		for ( let c = 0; c < 4; c ++ ) {
+
+			values[ i * 4 + c ] = c < attribute.itemSize ? Math.max( 0, Math.trunc( attribute.getComponent( i, c ) ) ) : 0;
+
+		}
+
+	}
+
+	return values;
+
+}
+
+function weightsOf( attribute ) {
+
+	const count = attribute.count;
+	const values = new Float32Array( count * 4 );
+
+	for ( let i = 0; i < count; i ++ ) {
+
+		let w0 = attribute.itemSize > 0 ? attribute.getComponent( i, 0 ) : 0;
+		let w1 = attribute.itemSize > 1 ? attribute.getComponent( i, 1 ) : 0;
+		let w2 = attribute.itemSize > 2 ? attribute.getComponent( i, 2 ) : 0;
+		let w3 = attribute.itemSize > 3 ? attribute.getComponent( i, 3 ) : 0;
+		const sum = w0 + w1 + w2 + w3;
+		if ( sum > 0 ) {
+
+			w0 /= sum; w1 /= sum; w2 /= sum; w3 /= sum;
+
+		} else {
+
+			w0 = 1;
+
+		}
+
+		values[ i * 4 ] = w0;
+		values[ i * 4 + 1 ] = w1;
+		values[ i * 4 + 2 ] = w2;
+		values[ i * 4 + 3 ] = w3;
+
+	}
+
+	return values;
+
+}
+
+// Target-major morph displacements: [dx, dy, dz, nx, ny, nz] per vertex per target.
+function morphsOf( geometry, basePositions, baseNormals ) {
+
+	const posTargets = geometry.morphAttributes.position;
+	const normTargets = geometry.morphAttributes.normal;
+	const relative = geometry.morphTargetsRelative === true;
+	const vertexCount = basePositions.length / 3;
+	const targetCount = posTargets.length;
+	const out = new Float32Array( targetCount * vertexCount * 6 );
+
+	for ( let t = 0; t < targetCount; t ++ ) {
+
+		const pAttr = posTargets[ t ];
+		const nAttr = Array.isArray( normTargets ) ? normTargets[ t ] : undefined;
+		const targetOffset = t * vertexCount * 6;
+
+		for ( let v = 0; v < vertexCount; v ++ ) {
+
+			const dst = targetOffset + v * 6;
+			const src = v * 3;
+
+			if ( pAttr !== undefined && v < pAttr.count ) {
+
+				const px = pAttr.getX( v ), py = pAttr.getY( v ), pz = pAttr.getZ( v );
+				out[ dst ] = relative ? px : px - basePositions[ src ];
+				out[ dst + 1 ] = relative ? py : py - basePositions[ src + 1 ];
+				out[ dst + 2 ] = relative ? pz : pz - basePositions[ src + 2 ];
+
+			}
+
+			if ( nAttr !== undefined && v < nAttr.count ) {
+
+				const nx = nAttr.getX( v ), ny = nAttr.getY( v ), nz = nAttr.getZ( v );
+				out[ dst + 3 ] = relative || baseNormals === null ? nx : nx - baseNormals[ src ];
+				out[ dst + 4 ] = relative || baseNormals === null ? ny : ny - baseNormals[ src + 1 ];
+				out[ dst + 5 ] = relative || baseNormals === null ? nz : nz - baseNormals[ src + 2 ];
+
+			}
+
+		}
+
+	}
+
+	return out;
+
+}
+
+function srgbToLinear( c ) {
+
+	return c <= 0.04045 ? c * 0.0773993808 : Math.pow( c * 0.9478672986 + 0.0521327014, 2.4 );
+
+}
+
 // MeshNormalMaterial's colors: normals packed into sRGB, as linear RGBA.
 function colorsOf( normals ) {
 
@@ -1394,13 +1438,115 @@ function colorsOf( normals ) {
 
 	for ( let i = 0; i < count; i ++ ) {
 
-		for ( let c = 0; c < 3; c ++ ) colors[ i * 4 + c ] = SRGBToLinear( normals[ i * 3 + c ] * 0.5 + 0.5 );
+		for ( let c = 0; c < 3; c ++ ) colors[ i * 4 + c ] = srgbToLinear( normals[ i * 3 + c ] * 0.5 + 0.5 );
 
 		colors[ i * 4 + 3 ] = 1;
 
 	}
 
 	return colors;
+
+}
+
+function computeSmoothNormals( positions, indices ) {
+
+	const normals = new Float32Array( positions.length );
+	const triCount = indices !== null ? Math.floor( indices.length / 3 ) : Math.floor( positions.length / 9 );
+
+	for ( let t = 0; t < triCount; t ++ ) {
+
+		const ia = ( indices !== null ? indices[ t * 3 ] : t * 3 ) * 3;
+		const ib = ( indices !== null ? indices[ t * 3 + 1 ] : t * 3 + 1 ) * 3;
+		const ic = ( indices !== null ? indices[ t * 3 + 2 ] : t * 3 + 2 ) * 3;
+
+		const abx = positions[ ib ] - positions[ ia ];
+		const aby = positions[ ib + 1 ] - positions[ ia + 1 ];
+		const abz = positions[ ib + 2 ] - positions[ ia + 2 ];
+		const acx = positions[ ic ] - positions[ ia ];
+		const acy = positions[ ic + 1 ] - positions[ ia + 1 ];
+		const acz = positions[ ic + 2 ] - positions[ ia + 2 ];
+
+		const nx = aby * acz - abz * acy;
+		const ny = abz * acx - abx * acz;
+		const nz = abx * acy - aby * acx;
+
+		normals[ ia ] += nx; normals[ ia + 1 ] += ny; normals[ ia + 2 ] += nz;
+		normals[ ib ] += nx; normals[ ib + 1 ] += ny; normals[ ib + 2 ] += nz;
+		normals[ ic ] += nx; normals[ ic + 1 ] += ny; normals[ ic + 2 ] += nz;
+
+	}
+
+	for ( let i = 0; i < normals.length; i += 3 ) {
+
+		const len = Math.hypot( normals[ i ], normals[ i + 1 ], normals[ i + 2 ] ) || 1;
+		normals[ i ] /= len;
+		normals[ i + 1 ] /= len;
+		normals[ i + 2 ] /= len;
+
+	}
+
+	return normals;
+
+}
+
+function expandFlatNormals( positions, uvs, uv1s, indices ) {
+
+	const triCount = indices !== null ? Math.floor( indices.length / 3 ) : Math.floor( positions.length / 9 );
+	const vertCount = triCount * 3;
+	const outPos = new Float32Array( vertCount * 3 );
+	const outNorm = new Float32Array( vertCount * 3 );
+	const outUv = uvs !== null ? new Float32Array( vertCount * 2 ) : null;
+	const outUv1 = uv1s !== null ? new Float32Array( vertCount * 2 ) : null;
+
+	for ( let t = 0; t < triCount; t ++ ) {
+
+		const i0 = indices !== null ? indices[ t * 3 ] : t * 3;
+		const i1 = indices !== null ? indices[ t * 3 + 1 ] : t * 3 + 1;
+		const i2 = indices !== null ? indices[ t * 3 + 2 ] : t * 3 + 2;
+		const verts = [ i0, i1, i2 ];
+
+		const ax = positions[ i0 * 3 ], ay = positions[ i0 * 3 + 1 ], az = positions[ i0 * 3 + 2 ];
+		const bx = positions[ i1 * 3 ], by = positions[ i1 * 3 + 1 ], bz = positions[ i1 * 3 + 2 ];
+		const cx = positions[ i2 * 3 ], cy = positions[ i2 * 3 + 1 ], cz = positions[ i2 * 3 + 2 ];
+
+		const abx = bx - ax, aby = by - ay, abz = bz - az;
+		const acx = cx - ax, acy = cy - ay, acz = cz - az;
+		let nx = aby * acz - abz * acy;
+		let ny = abz * acx - abx * acz;
+		let nz = abx * acy - aby * acx;
+		const len = Math.hypot( nx, ny, nz ) || 1;
+		nx /= len; ny /= len; nz /= len;
+
+		for ( let k = 0; k < 3; k ++ ) {
+
+			const src = verts[ k ];
+			const dst = t * 3 + k;
+			outPos[ dst * 3 ] = positions[ src * 3 ];
+			outPos[ dst * 3 + 1 ] = positions[ src * 3 + 1 ];
+			outPos[ dst * 3 + 2 ] = positions[ src * 3 + 2 ];
+			outNorm[ dst * 3 ] = nx;
+			outNorm[ dst * 3 + 1 ] = ny;
+			outNorm[ dst * 3 + 2 ] = nz;
+
+			if ( outUv !== null ) {
+
+				outUv[ dst * 2 ] = uvs[ src * 2 ];
+				outUv[ dst * 2 + 1 ] = uvs[ src * 2 + 1 ];
+
+			}
+
+			if ( outUv1 !== null ) {
+
+				outUv1[ dst * 2 ] = uv1s[ src * 2 ];
+				outUv1[ dst * 2 + 1 ] = uv1s[ src * 2 + 1 ];
+
+			}
+
+		}
+
+	}
+
+	return { positions: outPos, normals: outNorm, uvs: outUv, uv1s: outUv1 };
 
 }
 
@@ -1437,8 +1583,23 @@ function indicesOf( geometry, mode, start, end ) {
 	const loop = mode === 'lineLoop' ? 1 : 0;
 	const indices = new Uint32Array( end - start + loop );
 
-	if ( index !== null ) indices.set( index.array.subarray( start, end ) );
-	else for ( let i = start; i < end; i ++ ) indices[ i - start ] = i;
+	if ( index !== null ) {
+
+		if ( index.isInterleavedBufferAttribute === true ) {
+
+			for ( let i = start; i < end; i ++ ) indices[ i - start ] = index.getX( i );
+
+		} else {
+
+			indices.set( index.array.subarray( start, end ) );
+
+		}
+
+	} else {
+
+		for ( let i = start; i < end; i ++ ) indices[ i - start ] = i;
+
+	}
 
 	if ( loop === 1 ) indices[ end - start ] = indices[ 0 ];
 
@@ -1453,6 +1614,31 @@ function describeMaterial( material ) {
 	const emissive = material.emissive;
 	const intensity = material.emissiveIntensity ?? 1;
 	const [ unlit, roughness, metalness ] = surfaceOf( material );
+	const specularColor = physical && material.specularColor !== undefined ? material.specularColor : WHITE;
+	const attenuationColor = physical && material.attenuationColor !== undefined ? material.attenuationColor : WHITE;
+	const attenuationDistance = physical && Number.isFinite( material.attenuationDistance ) && material.attenuationDistance > 0
+		? material.attenuationDistance
+		: null;
+	const parallaxDepthScale = material.displacementMap !== null && material.displacementMap !== undefined
+		? Math.abs( material.displacementScale ?? 0.1 ) * 0.1
+		: ( material.bumpMap !== null && material.bumpMap !== undefined ? Math.abs( material.bumpScale ?? 1 ) * 0.02 : 0 );
+	const primaryTex = material.map ?? material.normalMap ?? material.roughnessMap ?? material.metalnessMap ?? material.emissiveMap ?? material.aoMap ?? material.alphaMap ?? material.bumpMap;
+	const textures = [
+		material.map ?? material.alphaMap,
+		material.emissiveMap,
+		material.roughnessMap ?? material.metalnessMap,
+		material.normalMap,
+		material.aoMap,
+		physical ? material.clearcoatMap : null,
+		physical ? material.clearcoatRoughnessMap : null,
+		physical ? material.clearcoatNormalMap : null,
+		physical ? material.transmissionMap : null,
+		physical ? material.thicknessMap : null,
+		physical ? material.specularIntensityMap : null,
+		physical ? material.specularColorMap : null,
+		physical ? material.anisotropyMap : null,
+		material.displacementMap ?? material.bumpMap
+	];
 
 	return {
 		unlit,
@@ -1460,16 +1646,26 @@ function describeMaterial( material ) {
 		emissive: emissive !== undefined ? [ emissive.r * intensity, emissive.g * intensity, emissive.b * intensity ] : [ 0, 0, 0 ],
 		roughness,
 		metalness,
+		reflectance: physical ? ( material.specularIntensity ?? 1 ) * 0.5 : 0.5,
+		specularTint: [ specularColor.r, specularColor.g, specularColor.b ],
 		side: SIDES[ material.side ] ?? 'front',
 		alpha: alphaOf( material ),
 		fog: material.fog === true,
 		depthBias: material.polygonOffset === true ? - ( material.polygonOffsetFactor + material.polygonOffsetUnits ) : 0,
+		flipNormalMapY: ( material.normalScale?.y ?? 1 ) < 0,
 		clearcoat: physical ? material.clearcoat : 0,
 		clearcoatRoughness: physical ? material.clearcoatRoughness : 0,
 		transmission: physical ? material.transmission : 0,
 		thickness: physical ? material.thickness : 0,
 		ior: physical ? material.ior : 1.5,
-		uvTransform: uvTransformOf( material.map )
+		dispersion: physical ? ( material.dispersion ?? 0 ) : 0,
+		attenuationDistance,
+		attenuationColor: [ attenuationColor.r, attenuationColor.g, attenuationColor.b ],
+		anisotropyStrength: physical ? ( material.anisotropy ?? 0 ) : 0,
+		anisotropyRotation: physical ? ( material.anisotropyRotation ?? 0 ) : 0,
+		parallaxDepthScale,
+		uvTransform: uvTransformOf( primaryTex ),
+		channels: textures.map( ( tex ) => tex?.channel === 1 ? 1 : 0 )
 	};
 
 }
@@ -1499,7 +1695,7 @@ function uniformColor( material ) {
 
 	for ( const name in material.uniforms ) {
 
-		const value = material.uniforms[ name ].value;
+		const value = material.uniforms[ name ]?.value;
 
 		if ( value !== null && value !== undefined && value.isColor === true ) return value;
 
@@ -1532,44 +1728,326 @@ function uvTransformOf( map ) {
 
 }
 
-// The texture's pixels as RGBA bytes, or `null` if it has none bee can read.
-function pixelsOf( texture ) {
+function extractTexture( texture ) {
+
+	if ( texture.isCompressedTexture === true ) return null;
+
+	const srgb = texture.colorSpace === SRGBColorSpace;
+	const wrapS = WRAPS[ texture.wrapS ] ?? 'clamp';
+	const wrapT = WRAPS[ texture.wrapT ] ?? 'clamp';
+	const nearest = texture.magFilter === NearestFilter;
+
+	if ( texture.isCubeTexture === true || ( Array.isArray( texture.image ) && texture.image.length === 6 ) ) {
+
+		return extractCubemap( texture, srgb, wrapS, wrapT, nearest );
+
+	}
 
 	const image = texture.image;
+	if ( image === null || image === undefined ) return null;
 
-	if ( image === null || image === undefined || ArrayBuffer.isView( image.data ) === false ) return null;
-	if ( image.depth > 1 || texture.isCompressedTexture === true ) return null;
+	// Encoded image bytes loaded by BevyImage (PNG, JPEG, WebP, HDR).
+	if ( image._encodedBytes instanceof Uint8Array && image._encodedBytes.length > 0 ) {
+
+		return {
+			description: {
+				kind: 'encoded',
+				format: 'rgba8',
+				mime: image._mimeType ?? null,
+				width: Math.max( 1, image.naturalWidth || image.width || 1 ),
+				height: Math.max( 1, image.naturalHeight || image.height || 1 ),
+				srgb,
+				flipY: texture.flipY,
+				wrapS,
+				wrapT,
+				nearest
+			},
+			bytes: image._encodedBytes
+		};
+
+	}
+
+	// 2D canvas pixels from BevyCanvas.
+	if ( image._pixels instanceof Uint8ClampedArray && image.width > 0 && image.height > 0 ) {
+
+		return {
+			description: {
+				kind: 'raw',
+				format: 'rgba8',
+				mime: null,
+				width: image.width,
+				height: image.height,
+				srgb,
+				flipY: texture.flipY,
+				wrapS,
+				wrapT,
+				nearest
+			},
+			bytes: new Uint8Array( image._pixels.buffer, image._pixels.byteOffset, image.width * image.height * 4 )
+		};
+
+	}
+
+	if ( ArrayBuffer.isView( image.data ) === false || image.depth > 1 ) return null;
 
 	const { data, width, height } = image;
 	const channels = CHANNELS[ texture.format ];
 	const count = width * height;
 
-	if ( channels === undefined || data.length < count * channels ) return null;
+	if ( channels === undefined || width <= 0 || height <= 0 || data.length < count * channels ) return null;
 
-	if ( texture.type === UnsignedByteType && channels === 4 ) return data.subarray( 0, count * 4 );
+	if ( texture.type === FloatType || texture.type === HalfFloatType ) {
 
-	let read;
+		const floatsOut = readRgbaFloats( data, count, channels, texture.type );
+		if ( floatsOut === null ) return null;
 
-	if ( texture.type === UnsignedByteType ) read = ( value ) => value;
-	else if ( texture.type === FloatType ) read = ( value ) => value * 255;
-	else if ( texture.type === HalfFloatType ) read = ( value ) => fromHalfFloat( value ) * 255;
-	else return null;
+		return {
+			description: {
+				kind: 'raw',
+				format: 'rgba32f',
+				mime: null,
+				width,
+				height,
+				srgb: false,
+				flipY: texture.flipY,
+				wrapS,
+				wrapT,
+				nearest
+			},
+			bytes: new Uint8Array( floatsOut.buffer, floatsOut.byteOffset, floatsOut.byteLength )
+		};
 
-	const pixels = new Uint8ClampedArray( count * 4 );
+	}
 
-	for ( let i = 0; i < count; i ++ ) {
+	if ( texture.type !== UnsignedByteType ) return null;
 
-		for ( let c = 0; c < 4; c ++ ) {
+	const bytes = channels === 4
+		? new Uint8Array( data.buffer, data.byteOffset, count * 4 )
+		: expandRgba8( data, count, channels );
 
-			pixels[ i * 4 + c ] = c < channels ? read( data[ i * channels + c ] ) : ( c === 3 ? 255 : 0 );
+	return {
+		description: {
+			kind: 'raw',
+			format: 'rgba8',
+			mime: null,
+			width,
+			height,
+			srgb,
+			flipY: texture.flipY,
+			wrapS,
+			wrapT,
+			nearest
+		},
+		bytes
+	};
+
+}
+
+function extractCubemap( texture, srgb, wrapS, wrapT, nearest ) {
+
+	const faces = texture.image;
+	if ( ! Array.isArray( faces ) || faces.length !== 6 ) return null;
+
+	const first = faces[ 0 ];
+	if ( first === null || first === undefined ) return null;
+	const size = first.width || first.naturalWidth || 0;
+	if ( size <= 0 || ( first.height || first.naturalHeight || 0 ) !== size ) return null;
+
+	const isFloat = texture.type === FloatType || texture.type === HalfFloatType;
+	const facePixels = size * size;
+
+	if ( isFloat ) {
+
+		const channels = CHANNELS[ texture.format ];
+		if ( channels === undefined ) return null;
+		const out = new Float32Array( facePixels * 6 * 4 );
+
+		for ( let f = 0; f < 6; f ++ ) {
+
+			const face = faces[ f ];
+			if ( ! face || ! ArrayBuffer.isView( face.data ) || face.width !== size || face.height !== size ) return null;
+			const rgba = readRgbaFloats( face.data, facePixels, channels, texture.type );
+			if ( rgba === null ) return null;
+			out.set( rgba, f * facePixels * 4 );
+
+		}
+
+		return {
+			description: {
+				kind: 'cubemap',
+				format: 'rgba32f',
+				mime: null,
+				width: size,
+				height: size,
+				srgb: false,
+				flipY: false,
+				wrapS,
+				wrapT,
+				nearest
+			},
+			bytes: new Uint8Array( out.buffer )
+		};
+
+	}
+
+	const out = new Uint8Array( facePixels * 6 * 4 );
+
+	for ( let f = 0; f < 6; f ++ ) {
+
+		const face = faces[ f ];
+		if ( ! face ) return null;
+
+		if ( face._pixels instanceof Uint8ClampedArray && face.width === size && face.height === size ) {
+
+			out.set( face._pixels.subarray( 0, facePixels * 4 ), f * facePixels * 4 );
+
+		} else if ( ArrayBuffer.isView( face.data ) && face.width === size && face.height === size ) {
+
+			const channels = CHANNELS[ texture.format ] ?? 4;
+			const bytes = channels === 4 ? face.data.subarray( 0, facePixels * 4 ) : expandRgba8( face.data, facePixels, channels );
+			out.set( bytes, f * facePixels * 4 );
+
+		} else {
+
+			return null;
 
 		}
 
 	}
 
-	return pixels;
+	return {
+		description: {
+			kind: 'cubemap',
+			format: 'rgba8',
+			mime: null,
+			width: size,
+			height: size,
+			srgb,
+			flipY: false,
+			wrapS,
+			wrapT,
+			nearest
+		},
+		bytes: out
+	};
 
 }
+
+function expandRgba8( data, count, channels ) {
+
+	const out = new Uint8Array( count * 4 );
+
+	for ( let i = 0; i < count; i ++ ) {
+
+		for ( let c = 0; c < 4; c ++ ) {
+
+			out[ i * 4 + c ] = c < channels ? data[ i * channels + c ] : ( c === 3 ? 255 : 0 );
+
+		}
+
+	}
+
+	return out;
+
+}
+
+function readRgbaFloats( data, count, channels, type ) {
+
+	if ( type === FloatType && channels === 4 && data instanceof Float32Array ) {
+
+		return data.subarray( 0, count * 4 );
+
+	}
+
+	const read = type === HalfFloatType ? ( v ) => DataUtils.fromHalfFloat( v ) : ( v ) => v;
+	const out = new Float32Array( count * 4 );
+
+	for ( let i = 0; i < count; i ++ ) {
+
+		for ( let c = 0; c < 4; c ++ ) {
+
+			out[ i * 4 + c ] = c < channels ? read( data[ i * channels + c ] ) : ( c === 3 ? 1 : 0 );
+
+		}
+
+	}
+
+	return out;
+
+}
+
+// Reads a 2D texture's pixels in bottom-up (flipY-applied) RGBA8 order for channel packing.
+function cpuRgba8( texture ) {
+
+	if ( texture === null || texture === undefined ) return null;
+	const image = texture.image;
+	if ( image === null || image === undefined ) return null;
+
+	let raw = null;
+	const width = image.width ?? 0;
+	const height = image.height ?? 0;
+	if ( width <= 0 || height <= 0 ) return null;
+	const count = width * height;
+
+	if ( image._pixels instanceof Uint8ClampedArray ) {
+
+		raw = new Uint8Array( image._pixels.buffer, image._pixels.byteOffset, count * 4 );
+
+	} else if ( ArrayBuffer.isView( image.data ) ) {
+
+		const channels = CHANNELS[ texture.format ];
+		if ( channels === undefined || image.data.length < count * channels ) return null;
+
+		if ( texture.type === UnsignedByteType ) {
+
+			raw = channels === 4
+				? new Uint8Array( image.data.buffer, image.data.byteOffset, count * 4 )
+				: expandRgba8( image.data, count, channels );
+
+		} else if ( texture.type === FloatType || texture.type === HalfFloatType ) {
+
+			const floatsData = readRgbaFloats( image.data, count, channels, texture.type );
+			if ( floatsData === null ) return null;
+			raw = new Uint8Array( count * 4 );
+			for ( let i = 0; i < floatsData.length; i ++ ) {
+
+				raw[ i ] = Math.max( 0, Math.min( 255, Math.round( floatsData[ i ] * 255 ) ) );
+
+			}
+
+		}
+
+	}
+
+	if ( raw === null ) return null;
+
+	if ( ! texture.flipY ) return { width, height, data: raw };
+
+	const flipped = new Uint8Array( raw.length );
+	const rowBytes = width * 4;
+
+	for ( let y = 0; y < height; y ++ ) {
+
+		const src = ( height - 1 - y ) * rowBytes;
+		flipped.set( raw.subarray( src, src + rowBytes ), y * rowBytes );
+
+	}
+
+	return { width, height, data: flipped };
+
+}
+
+function sampleRgba8( { width, height, data }, u, v ) {
+
+	const x = Math.min( width - 1, Math.max( 0, Math.floor( u * width ) ) );
+	const y = Math.min( height - 1, Math.max( 0, Math.floor( v * height ) ) );
+	const i = ( y * width + x ) * 4;
+
+	return [ data[ i ], data[ i + 1 ], data[ i + 2 ], data[ i + 3 ] ];
+
+}
+
+const { DEG2RAD } = MathUtils;
 
 const TONE_MAPPINGS = {
 	[ NoToneMapping ]: 'none',
@@ -1581,15 +2059,25 @@ const TONE_MAPPINGS = {
 	[ NeutralToneMapping ]: 'neutral'
 };
 
-const _color = new Color();
-const _matrix = new Matrix4();
-const _offset = new Matrix4();
-const _position = new Vector3();
-const _target = new Vector3();
-const _scale = new Vector3();
-const _quaternion = new Quaternion();
-const _spin = new Quaternion();
+const SHADOW_FILTERS = {
+	[ BasicShadowMap ]: 'hardware2x2',
+	[ PCFShadowMap ]: 'gaussian',
+	[ PCFSoftShadowMap ]: 'gaussian',
+	[ VSMShadowMap ]: 'gaussian'
+};
+
+const _color = /*@__PURE__*/ new Color();
+const _matrix = /*@__PURE__*/ new Matrix4();
+const _offset = /*@__PURE__*/ new Matrix4();
+const _boneMatrix = /*@__PURE__*/ new Matrix4();
+const _invBind = /*@__PURE__*/ new Matrix4();
+const _position = /*@__PURE__*/ new Vector3();
+const _target = /*@__PURE__*/ new Vector3();
+const _scale = /*@__PURE__*/ new Vector3();
+const _quaternion = /*@__PURE__*/ new Quaternion();
+const _spin = /*@__PURE__*/ new Quaternion();
 const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
+const _range = {};
 
 /**
  * A renderer with the API of `WebGLRenderer` that draws with Bevy, for
@@ -1597,13 +2085,9 @@ const _zAxis = /*@__PURE__*/ new Vector3( 0, 0, 1 );
  *
  * Each `render()` sends Bevy only what changed since the scene was last
  * rendered: geometries, materials, and textures when their versions change,
- * and objects, lights, and world matrices when they are added, change, or are
- * removed. Bevy keeps drawing the last state, like a canvas keeps its last
- * image, so scripts can also render on demand.
- *
- * Each scene and camera pair is a view: a Bevy camera that draws the scene on
- * its own render layer. When a frame renders, the views it did not render are
- * removed.
+ * and objects, lights, skins, morphs, and world matrices when they are added,
+ * change, or are removed. Bevy keeps drawing the last state, like a canvas
+ * keeps its last image, so scripts can also render on demand.
  */
 class BevyRenderer {
 
@@ -1613,10 +2097,11 @@ class BevyRenderer {
 
 		if ( host === undefined ) throw new Error( 'THREE.BevyRenderer: Bevy is not available. Run this script in bee.' );
 
-		const { canvas = document.createElement( 'canvas' ), alpha = false } = parameters;
+		const { canvas = document.createElement( 'canvas' ), alpha = false, antialias = false } = parameters;
 
 		this.isBevyRenderer = true;
 		this.domElement = canvas;
+		this.coordinateSystem = WebGLCoordinateSystem;
 
 		this.autoClear = true;
 		this.autoClearColor = true;
@@ -1659,6 +2144,7 @@ class BevyRenderer {
 
 		this._host = host;
 		this._resources = new BevyResources( host );
+		this._antialias = antialias === true;
 		this._width = canvas.width;
 		this._height = canvas.height;
 		this._pixelRatio = 1;
@@ -1669,15 +2155,19 @@ class BevyRenderer {
 		this._clearAlpha = alpha === true ? 0 : 1;
 		this._clearNext = false;
 		this._renderTarget = null;
+		this._activeCubeFace = 0;
+		this._activeMipmapLevel = 0;
 		this._animationLoop = null;
 
 		this._views = new Map();
 		this._rendered = new Set();
+		this._offscreenCount = 0;
+		this._windowCount = 0;
 		this._update = new ViewUpdate();
 		this._endFrame = () => this._removeUnrenderedViews();
 
-		addFrameEndCallback( this._endFrame );
-		setPointerTarget( canvas );
+		this._host.addFrameEndCallback?.( this._endFrame );
+		this._host.setPointerTarget?.( canvas );
 
 	}
 
@@ -1837,31 +2327,33 @@ class BevyRenderer {
 
 	}
 
-	setRenderTarget( renderTarget ) {
+	setRenderTarget( renderTarget, activeCubeFace = 0, activeMipmapLevel = 0 ) {
 
 		this._renderTarget = renderTarget;
+		this._activeCubeFace = activeCubeFace;
+		this._activeMipmapLevel = activeMipmapLevel;
 
 	}
 
 	getActiveCubeFace() {
 
-		return 0;
+		return this._activeCubeFace;
 
 	}
 
 	getActiveMipmapLevel() {
 
-		return 0;
+		return this._activeMipmapLevel;
 
 	}
 
 	setAnimationLoop( callback ) {
 
-		if ( this._animationLoop !== null ) removeAnimationLoop( this._animationLoop );
+		if ( this._animationLoop !== null ) this._host.removeAnimationLoop?.( this._animationLoop );
 
 		this._animationLoop = callback;
 
-		if ( callback !== null ) addAnimationLoop( callback );
+		if ( callback !== null ) this._host.addAnimationLoop?.( callback );
 
 	}
 
@@ -1897,35 +2389,64 @@ class BevyRenderer {
 
 		}
 
-		if ( this._renderTarget !== null ) {
+		if ( camera.isArrayCamera === true ) {
 
-			warnOnce( 'THREE.BevyRenderer: Rendering into render targets is not supported yet, so it draws nothing.' );
+			const saved = this._viewport.clone();
+
+			for ( const subCamera of camera.cameras ) {
+
+				if ( subCamera.viewport !== undefined ) {
+
+					this._viewport.copy( subCamera.viewport ).divideScalar( this._pixelRatio );
+
+				}
+
+				this.render( scene, subCamera );
+
+			}
+
+			this._viewport.copy( saved );
 			return;
 
 		}
 
+		if ( this._renderTarget !== null && this._renderTarget.isWebGLCubeRenderTarget === true ) {
+
+			// CubeCamera.update() renders faces 0..5 sequentially; bake once on the final face.
+			if ( this._activeCubeFace === 5 ) {
+
+				if ( camera.parent === null && camera.matrixWorldAutoUpdate === true ) camera.updateMatrixWorld();
+				_position.setFromMatrixPosition( camera.matrixWorld );
+				this._renderTarget.texture._bevySource = bakeSceneEnvironment( scene, _position, camera.near, camera.far, 0 );
+				this._renderTarget.texture.needsUpdate = true;
+
+			}
+
+			return;
+
+		}
+
+		const targetHandle = this._renderTarget !== null ? this._resources.renderTarget( this._renderTarget ) : null;
+
 		if ( scene.matrixWorldAutoUpdate === true ) scene.updateMatrixWorld();
 		if ( camera.parent === null && camera.matrixWorldAutoUpdate === true ) camera.updateMatrixWorld();
 
-		if ( scene.isScene === true ) scene.onBeforeRender( this, scene, camera, null );
+		if ( scene.isScene === true ) scene.onBeforeRender( this, scene, camera, this._renderTarget );
 
-		const view = this._viewOf( scene, camera );
+		const view = this._viewOf( scene, camera, targetHandle );
 		const update = this._update.reset();
 
 		this._resources.begin();
 		view.stamp ++;
 		view.ambient.setRGB( 0, 0, 0 );
-
-		if ( scene.isScene === true && scene.environment !== null ) {
-
-			// A uniform white environment, which lights like an ambient light of π.
-			view.ambient.setScalar( Math.PI * scene.environmentIntensity );
-
-		}
+		view.hemiSky.setRGB( 0, 0, 0 );
+		view.hemiGround.setRGB( 0, 0, 0 );
+		view.hemiUp.set( 0, 0, 0 );
+		view.hemiWeight = 0;
 
 		this._project( scene, scene, camera, view, update );
 		this._removeUnseen( view, update );
-		this._describeView( scene, camera, view, update );
+		this._describeView( scene, camera, view, update, targetHandle );
 
 		if ( update.isEmpty() === false ) this._host.frame( view.handle, JSON.stringify( update ), update.floats() );
 
@@ -1941,28 +2462,36 @@ class BevyRenderer {
 	 */
 	dispose() {
 
-		removeFrameEndCallback( this._endFrame );
+		this._host.removeFrameEndCallback?.( this._endFrame );
 		this.setAnimationLoop( null );
 
 		for ( const cameras of this._views.values() ) {
 
-			for ( const view of cameras.values() ) this._destroyView( view );
+			for ( const targets of cameras.values() ) {
+
+				for ( const view of targets.values() ) this._destroyView( view );
+
+			}
 
 		}
 
 		this._views.clear();
 		this._rendered.clear();
+		this._offscreenCount = 0;
+		this._windowCount = 0;
 		this._resources.dispose();
 
 	}
 
-	_viewOf( scene, camera ) {
+	_viewOf( scene, camera, targetHandle ) {
 
 		let cameras = this._views.get( scene );
-
 		if ( cameras === undefined ) this._views.set( scene, cameras = new Map() );
 
-		let view = cameras.get( camera );
+		let targets = cameras.get( camera );
+		if ( targets === undefined ) cameras.set( camera, targets = new Map() );
+
+		let view = targets.get( targetHandle );
 
 		if ( view === undefined ) {
 
@@ -1971,14 +2500,27 @@ class BevyRenderer {
 			view.stamp = 0;
 			view.order = 0;
 			view.ambient = new Color();
+			view.hemiSky = new Color();
+			view.hemiGround = new Color();
+			view.hemiUp = new Vector3();
+			view.hemiWeight = 0;
 
-			cameras.set( camera, view );
+			targets.set( targetHandle, view );
 
 		}
 
 		if ( this._rendered.has( view ) === false ) {
 
-			view.order = this._rendered.size;
+			if ( targetHandle !== null ) {
+
+				view.order = -1e3 + this._offscreenCount ++;
+
+			} else {
+
+				view.order = this._windowCount ++;
+
+			}
+
 			this._rendered.add( view );
 
 		}
@@ -2034,13 +2576,10 @@ class BevyRenderer {
 
 		if ( object.isBatchedMesh === true ) {
 
-			warnOnce( 'THREE.BevyRenderer: BatchedMesh is not supported yet.' );
+			this._drawBatched( object, scene, camera, view, update );
 			return;
 
 		}
-
-		if ( object.isSkinnedMesh === true ) warnOnce( 'THREE.BevyRenderer: Skinned meshes are drawn in their bind pose.' );
-		if ( object.morphTargetInfluences !== undefined ) warnOnce( 'THREE.BevyRenderer: Morph targets are ignored.' );
 
 		const { geometry, material } = object;
 		const nodes = this._nodesOf( view, object );
@@ -2052,11 +2591,11 @@ class BevyRenderer {
 
 				const groupMaterial = material[ group.materialIndex ];
 
-				if ( groupMaterial !== undefined && groupMaterial.visible === true && this._part( nodes, drawn, object, groupMaterial, group, scene, camera, update ) ) drawn ++;
+				if ( groupMaterial !== undefined && groupMaterial.visible === true && this._part( nodes, drawn, object, groupMaterial, group, scene, camera, view, update ) ) drawn ++;
 
 			}
 
-		} else if ( material.visible === true && this._part( nodes, drawn, object, material, null, scene, camera, update ) ) {
+		} else if ( material.visible === true && this._part( nodes, drawn, object, material, null, scene, camera, view, update ) ) {
 
 			drawn ++;
 
@@ -2066,9 +2605,80 @@ class BevyRenderer {
 
 	}
 
+	_drawBatched( object, scene, camera, view, update ) {
+
+		const material = object.material;
+		const nodes = this._nodesOf( view, object );
+
+		if ( material === undefined || material.visible !== true || material.isShadowMaterial === true ) {
+
+			while ( nodes.length > 0 ) update.removed.push( nodes.pop().handle );
+			return;
+
+		}
+
+		const groups = new Map();
+		const info = object._instanceInfo ?? [];
+		const hasColors = object._colorsTexture !== null && object._colorsTexture !== undefined;
+
+		for ( let i = 0; i < info.length; i ++ ) {
+
+			if ( ! info[ i ]?.active || ! info[ i ].visible ) continue;
+
+			const geoId = object.getGeometryIdAt( i );
+			let bucket = groups.get( geoId );
+			if ( bucket === undefined ) groups.set( geoId, bucket = { matrices: [], colors: [] } );
+
+			object.getMatrixAt( i, _matrix );
+			for ( let k = 0; k < 16; k ++ ) bucket.matrices.push( _matrix.elements[ k ] );
+
+			if ( hasColors ) {
+
+				object.getColorAt( i, _color );
+				bucket.colors.push( _color.r, _color.g, _color.b );
+
+			}
+
+		}
+
+		const materialHandle = this._resources.material( material );
+		let drawn = 0;
+
+		for ( const [ geoId, bucket ] of groups ) {
+
+			object.getGeometryRangeAt( geoId, _range );
+			const geometryHandle = this._resources.geometry( object, object.geometry, material, null, 0, _range );
+			if ( geometryHandle === null ) continue;
+
+			const node = nodes[ drawn ++ ] ??= createNode();
+			const state = [ geometryHandle, materialHandle, object.castShadow, object.receiveShadow ];
+			const key = state.join( ' ' );
+
+			if ( node.state !== key ) {
+
+				node.state = key;
+				update.meshes.push( [ node.handle, ...state ] );
+
+			}
+
+			sendMatrix( update, node, object.matrixWorld );
+
+			const count = bucket.matrices.length / 16;
+			const matricesArr = new Float32Array( bucket.matrices );
+			const colorsArr = hasColors ? new Float32Array( bucket.colors ) : null;
+			update.instances.push( [ node.handle, count, true, hasColors ? 1 : 2 ] );
+			update.pushInstances( matricesArr );
+			if ( colorsArr !== null ) update.pushInstances( colorsArr );
+
+		}
+
+		while ( nodes.length > drawn ) update.removed.push( nodes.pop().handle );
+
+	}
+
 	// Draws `object`'s geometry, or one group of it, with `material`. Returns
 	// whether there was anything to draw.
-	_part( nodes, index, object, material, group, scene, camera, update ) {
+	_part( nodes, index, object, material, group, scene, camera, view, update ) {
 
 		// Shadow catchers would hide what is behind them without their shader.
 		if ( material.isShadowMaterial === true ) return false;
@@ -2097,12 +2707,64 @@ class BevyRenderer {
 			sendMatrix( update, node, object.isSprite === true ? spriteMatrix( object, camera ) : object.matrixWorld );
 
 			if ( object.isInstancedMesh === true ) sendInstances( update, node, object );
+			if ( object.isSkinnedMesh === true && object.skeleton !== null ) this._skin( object, node, view, update );
+			if ( Array.isArray( object.morphTargetInfluences ) && object.morphTargetInfluences.length > 0 ) sendMorphs( update, node, object.morphTargetInfluences );
 
 		}
 
 		object.onAfterRender( this, scene, camera, geometry, material, group );
 
 		return geometryHandle !== null;
+
+	}
+
+	_skin( mesh, node, view, update ) {
+
+		const { bones, boneInverses } = mesh.skeleton;
+		const attached = mesh.bindMode === 'attached';
+		const boneHandles = [];
+
+		if ( attached ) _offset.multiplyMatrices( mesh.matrixWorld, mesh.bindMatrixInverse );
+
+		for ( let i = 0; i < bones.length; i ++ ) {
+
+			const bone = bones[ i ];
+			if ( bone.parent === null && bone.matrixWorldAutoUpdate === true ) bone.updateMatrixWorld();
+
+			const boneNodes = this._nodesOf( view, bone );
+			const boneNode = boneNodes[ 0 ] ??= createNode();
+			boneHandles.push( boneNode.handle );
+
+			if ( attached ) _boneMatrix.multiplyMatrices( _offset, bone.matrixWorld );
+			else _boneMatrix.copy( bone.matrixWorld );
+
+			sendMatrix( update, boneNode, _boneMatrix );
+
+		}
+
+		const invBinds = new Float32Array( bones.length * 16 );
+		let hash = boneHandles.join( ',' ) + ':';
+
+		for ( let i = 0; i < bones.length; i ++ ) {
+
+			_invBind.multiplyMatrices( boneInverses[ i ], mesh.bindMatrix );
+			for ( let k = 0; k < 16; k ++ ) {
+
+				const v = Math.fround( _invBind.elements[ k ] );
+				invBinds[ i * 16 + k ] = v;
+				hash += v + ',';
+
+			}
+
+		}
+
+		if ( node.skinKey !== hash ) {
+
+			node.skinKey = hash;
+			update.skins.push( [ node.handle, boneHandles ] );
+			update.pushSkin( invBinds );
+
+		}
 
 	}
 
@@ -2117,8 +2779,13 @@ class BevyRenderer {
 
 		if ( light.isHemisphereLight === true ) {
 
-			// The average of the sky and the ground.
-			view.ambient.add( _color.copy( light.color ).add( light.groundColor ).multiplyScalar( light.intensity / 2 ) );
+			view.hemiSky.add( _color.copy( light.color ).multiplyScalar( light.intensity ) );
+			view.hemiGround.add( _color.copy( light.groundColor ).multiplyScalar( light.intensity ) );
+			_position.setFromMatrixPosition( light.matrixWorld );
+			if ( _position.lengthSq() > 1e-6 ) _position.normalize();
+			else _position.set( 0, 1, 0 );
+			view.hemiUp.addScaledVector( _position, light.intensity );
+			view.hemiWeight += light.intensity;
 			return;
 
 		}
@@ -2161,40 +2828,102 @@ class BevyRenderer {
 
 	}
 
-	_describeView( scene, camera, view, update ) {
+	_describeView( scene, camera, view, update, targetHandle ) {
 
-		const viewport = this._viewport;
-		const left = viewport.x;
-		const top = this._height - viewport.y - viewport.w;
-		const partial = left > 0 || top > 0 || viewport.z < globalThis.innerWidth || viewport.w < globalThis.innerHeight;
+		const offscreen = targetHandle !== null;
+		const totalWidth = offscreen ? this._renderTarget.width : this._width;
+		const totalHeight = offscreen ? this._renderTarget.height : this._height;
+
+		let vx = offscreen ? 0 : this._viewport.x;
+		let vy = offscreen ? 0 : this._viewport.y;
+		let vw = offscreen ? totalWidth : this._viewport.z;
+		let vh = offscreen ? totalHeight : this._viewport.w;
+
+		if ( ! offscreen && this._scissorTest === true ) {
+
+			const x0 = Math.max( vx, this._scissor.x );
+			const y0 = Math.max( vy, this._scissor.y );
+			const x1 = Math.min( vx + vw, this._scissor.x + this._scissor.z );
+			const y1 = Math.min( vy + vh, this._scissor.y + this._scissor.w );
+			vx = x0; vy = y0;
+			vw = Math.max( 0, x1 - x0 );
+			vh = Math.max( 0, y1 - y0 );
+
+		}
+
+		const left = vx;
+		const top = totalHeight - vy - vh;
+		const partial = ! offscreen && ( left > 0 || top > 0 || vw < globalThis.innerWidth || vh < globalThis.innerHeight );
 		const background = scene.isScene === true ? scene.background : null;
+		const envTexture = scene.isScene === true && scene.environment !== null
+			? this._resources.texture( scene.environment )
+			: null;
+		const skyTexture = background !== null && background.isTexture === true
+			? this._resources.texture( background )
+			: null;
 
-		// The first view clears the window, like a canvas starts each frame
-		// cleared. Bevy clears whole windows, so later views that cover part of
-		// it draw over what is there.
 		let clear = null;
 
 		if ( background !== null && background.isColor === true ) {
 
 			clear = [ background.r, background.g, background.b, 1 ];
 
-		} else if ( view.order === 0 || this._clearNext === true || ( this.autoClear === true && this.autoClearColor === true ) ) {
+		} else if ( offscreen || view.order === 0 || this._clearNext === true || ( this.autoClear === true && this.autoClearColor === true ) ) {
 
 			clear = [ this._clearColor.r, this._clearColor.g, this._clearColor.b, this._clearAlpha ];
 
 		}
 
-		if ( view.order > 0 && partial ) clear = null;
+		if ( ! offscreen && view.order > 0 && partial ) clear = null;
+
+		const environment = envTexture !== null ? {
+			texture: envTexture,
+			intensity: scene.environmentIntensity ?? 1,
+			rotation: eulerToQuat( scene.environmentRotation )
+		} : null;
+
+		const skybox = skyTexture !== null ? {
+			texture: skyTexture,
+			intensity: scene.backgroundIntensity ?? 1,
+			rotation: eulerToQuat( scene.backgroundRotation )
+		} : null;
+
+		let hemisphere = null;
+		if ( view.hemiWeight > 0 ) {
+
+			if ( environment === null ) {
+
+				const up = view.hemiUp.lengthSq() > 1e-6 ? view.hemiUp.normalize() : view.hemiUp.set( 0, 1, 0 );
+				hemisphere = {
+					sky: [ view.hemiSky.r, view.hemiSky.g, view.hemiSky.b ],
+					ground: [ view.hemiGround.r, view.hemiGround.g, view.hemiGround.b ],
+					up: [ up.x, up.y, up.z ]
+				};
+
+			} else {
+
+				// Fold hemisphere average into ambient when a dedicated environment map occupies the camera IBL slot.
+				view.ambient.add( _color.copy( view.hemiSky ).add( view.hemiGround ).multiplyScalar( 0.5 ) );
+
+			}
+
+		}
 
 		const description = {
 			order: view.order,
-			viewport: [ left, top, viewport.z, viewport.w ],
+			viewport: [ left, top, vw, vh ],
 			clear,
 			projection: projectionOf( camera ),
 			toneMapping: TONE_MAPPINGS[ this.toneMapping ] ?? 'none',
 			exposure: this.toneMappingExposure,
 			ambient: [ view.ambient.r, view.ambient.g, view.ambient.b ],
-			fog: scene.isScene === true ? fogOf( scene.fog ) : null
+			fog: scene.isScene === true ? fogOf( scene.fog ) : null,
+			antialias: this._antialias,
+			shadowFiltering: SHADOW_FILTERS[ this.shadowMap.type ] ?? 'gaussian',
+			target: targetHandle,
+			environment,
+			skybox,
+			hemisphere
 		};
 
 		const key = JSON.stringify( description );
@@ -2216,12 +2945,18 @@ class BevyRenderer {
 
 		for ( const [ scene, cameras ] of this._views ) {
 
-			for ( const [ camera, view ] of cameras ) {
+			for ( const [ camera, targets ] of cameras ) {
 
-				if ( this._rendered.has( view ) ) continue;
+				for ( const [ target, view ] of targets ) {
 
-				this._destroyView( view );
-				cameras.delete( camera );
+					if ( this._rendered.has( view ) ) continue;
+
+					this._destroyView( view );
+					targets.delete( target );
+
+				}
+
+				if ( targets.size === 0 ) cameras.delete( camera );
 
 			}
 
@@ -2230,6 +2965,8 @@ class BevyRenderer {
 		}
 
 		this._rendered.clear();
+		this._offscreenCount = 0;
+		this._windowCount = 0;
 
 	}
 
@@ -2248,9 +2985,8 @@ class BevyRenderer {
 }
 
 /**
- * The changes to one view, sent to Bevy as JSON and an array of floats: the
- * matrices, 16 each, in the order listed, then for each instanced mesh, the
- * matrices of its instances and their colors, 3 each, if it has them.
+ * The changes to one view, sent to Bevy as JSON and an array of floats:
+ * matrices (16 each), then instanced matrices/colors, then skin inverse bindposes.
  */
 class ViewUpdate {
 
@@ -2268,9 +3004,12 @@ class ViewUpdate {
 		this.lights = [];
 		this.matrices = [];
 		this.instances = [];
+		this.skins = [];
+		this.morphs = [];
 		this.removed = [];
 		this._length = 0;
 		this._instanceArrays = [];
+		this._skinArrays = [];
 
 		return this;
 
@@ -2279,7 +3018,8 @@ class ViewUpdate {
 	isEmpty() {
 
 		return this.view === null && this.meshes.length === 0 && this.lights.length === 0 &&
-			this.matrices.length === 0 && this.instances.length === 0 && this.removed.length === 0;
+			this.matrices.length === 0 && this.instances.length === 0 && this.skins.length === 0 &&
+			this.morphs.length === 0 && this.removed.length === 0;
 
 	}
 
@@ -2301,18 +3041,24 @@ class ViewUpdate {
 
 	}
 
-	// Adds an array of instance matrices or colors, which go after every matrix.
 	pushInstances( array ) {
 
 		this._instanceArrays.push( array );
 
 	}
 
-	// Returns the floats to send: the matrices, then the instances.
+	pushSkin( array ) {
+
+		this._skinArrays.push( array );
+
+	}
+
 	floats() {
 
 		for ( const array of this._instanceArrays ) this.push( array );
+		for ( const array of this._skinArrays ) this.push( array );
 		this._instanceArrays.length = 0;
+		this._skinArrays.length = 0;
 
 		return this._floats.subarray( 0, this._length );
 
@@ -2320,22 +3066,30 @@ class ViewUpdate {
 
 	toJSON() {
 
-		const { view, meshes, lights, matrices, instances, removed } = this;
+		const { view, meshes, lights, matrices, instances, skins, morphs, removed } = this;
 
-		return { view, meshes, lights, matrices, instances, removed };
+		return { view, meshes, lights, matrices, instances, skins, morphs, removed };
 
 	}
 
 }
 
-// Something drawn in a view, and what was last sent for it.
 function createNode() {
 
-	return { handle: allocateHandle(), matrix: new Float32Array( 16 ).fill( NaN ), state: '', instances: '' };
+	return {
+		handle: allocateHandle(),
+		matrix: new Float32Array( 16 ).fill( NaN ),
+		state: '',
+		instanceCount: -1,
+		instanceMatrixVersion: -1,
+		instanceColorVersion: -1,
+		hasInstanceColor: false,
+		skinKey: '',
+		morphKey: ''
+	};
 
 }
 
-// Sends `matrix` for `node` if it changed.
 function sendMatrix( update, node, matrix ) {
 
 	const elements = matrix.elements;
@@ -2367,19 +3121,47 @@ function sendMatrix( update, node, matrix ) {
 function sendInstances( update, node, mesh ) {
 
 	const { count, instanceMatrix, instanceColor } = mesh;
-	const key = `${ count } ${ instanceMatrix.version } ${ instanceColor !== null ? instanceColor.version : -1 }`;
+	const countChanged = node.instanceCount !== count;
+	const sendMatrices = countChanged || node.instanceMatrixVersion !== instanceMatrix.version;
+	const hasColor = instanceColor !== null;
+	let colorMode = 0;
 
-	if ( node.instances === key ) return;
+	if ( hasColor ) {
 
-	node.instances = key;
-	update.instances.push( [ node.handle, count, instanceColor !== null ] );
-	update.pushInstances( instanceMatrix.array.subarray( 0, count * 16 ) );
+		if ( countChanged || ! node.hasInstanceColor || node.instanceColorVersion !== instanceColor.version ) {
 
-	if ( instanceColor !== null ) update.pushInstances( instanceColor.array.subarray( 0, count * 3 ) );
+			colorMode = 1;
+
+		}
+
+	} else if ( node.hasInstanceColor ) {
+
+		colorMode = 2;
+
+	}
+
+	if ( ! sendMatrices && colorMode === 0 ) return;
+
+	node.instanceCount = count;
+	node.instanceMatrixVersion = instanceMatrix.version;
+	node.hasInstanceColor = hasColor;
+	node.instanceColorVersion = hasColor ? instanceColor.version : -1;
+
+	update.instances.push( [ node.handle, count, sendMatrices, colorMode ] );
+	if ( sendMatrices ) update.pushInstances( instanceMatrix.array.subarray( 0, count * 16 ) );
+	if ( colorMode === 1 ) update.pushInstances( instanceColor.array.subarray( 0, count * 3 ) );
 
 }
 
-// A sprite's quad, turned to face the camera.
+function sendMorphs( update, node, influences ) {
+
+	const key = influences.join( ',' );
+	if ( node.morphKey === key ) return;
+	node.morphKey = key;
+	update.morphs.push( [ node.handle, influences.map( Number ) ] );
+
+}
+
 function spriteMatrix( sprite, camera ) {
 
 	const material = sprite.material;
@@ -2405,8 +3187,6 @@ function spriteMatrix( sprite, camera ) {
 
 }
 
-// The size of points in world units, so they cover as many pixels as in
-// WebGL, or 0 for single pixels.
 function pointSize( material, camera, height ) {
 
 	if ( material.isPointsMaterial !== true || material.sizeAttenuation === false ) return 0;
@@ -2423,17 +3203,18 @@ function describeLight( light, shadows ) {
 	const color = [ light.color.r, light.color.g, light.color.b ];
 	const intensity = light.intensity;
 	const shadow = shadows === true && light.castShadow === true;
+	const bias = light.shadow?.bias ?? 0;
+	const normalBias = light.shadow?.normalBias ?? 0;
 
-	if ( light.isDirectionalLight === true ) return { directional: { color, intensity, shadow } };
-	if ( light.isPointLight === true ) return { point: { color, intensity, distance: light.distance, shadow } };
-	if ( light.isSpotLight === true ) return { spot: { color, intensity, distance: light.distance, angle: light.angle, penumbra: light.penumbra, shadow } };
+	if ( light.isDirectionalLight === true ) return { directional: { color, intensity, shadow, bias, normalBias } };
+	if ( light.isPointLight === true ) return { point: { color, intensity, distance: light.distance, shadow, bias, normalBias } };
+	if ( light.isSpotLight === true ) return { spot: { color, intensity, distance: light.distance, angle: light.angle, penumbra: light.penumbra, shadow, bias, normalBias } };
 	if ( light.isRectAreaLight === true ) return { rect: { color, intensity, width: light.width, height: light.height } };
 
 	return null;
 
 }
 
-// The light's world position, turned so -Z points at its target.
 function lightMatrix( light ) {
 
 	if ( light.isRectAreaLight === true ) return light.matrixWorld;
@@ -2443,7 +3224,6 @@ function lightMatrix( light ) {
 
 	if ( light.target !== undefined ) {
 
-		// A target outside the scene is not updated by it.
 		if ( light.target.parent === null ) light.target.updateMatrixWorld();
 
 		_target.setFromMatrixPosition( light.target.matrixWorld );
@@ -2455,9 +3235,26 @@ function lightMatrix( light ) {
 
 }
 
+function subViewOf( camera ) {
+
+	const view = camera.view;
+	if ( view === null || view === undefined || view.enabled !== true ) return null;
+
+	return {
+		fullWidth: Math.max( 1, Math.round( view.fullWidth ) ),
+		fullHeight: Math.max( 1, Math.round( view.fullHeight ) ),
+		offsetX: view.offsetX,
+		offsetY: view.offsetY,
+		width: Math.max( 1, Math.round( view.width ) ),
+		height: Math.max( 1, Math.round( view.height ) )
+	};
+
+}
+
 function projectionOf( camera ) {
 
 	const { near, far, zoom } = camera;
+	const subView = subViewOf( camera );
 
 	if ( camera.isOrthographicCamera === true ) {
 
@@ -2466,19 +3263,20 @@ function projectionOf( camera ) {
 		const cx = ( camera.right + camera.left ) / 2;
 		const cy = ( camera.top + camera.bottom ) / 2;
 
-		return { orthographic: { left: cx - dx, right: cx + dx, top: cy + dy, bottom: cy - dy, near, far } };
+		return { orthographic: { left: cx - dx, right: cx + dx, top: cy + dy, bottom: cy - dy, near, far, subView } };
 
 	}
 
 	if ( camera.isPerspectiveCamera === true ) {
 
-		return { perspective: { fov: 2 * Math.atan( Math.tan( camera.fov * DEG2RAD / 2 ) / zoom ), near, far } };
+		const aspect = Number.isFinite( camera.aspect ) && camera.aspect > 0 ? camera.aspect : null;
+		return { perspective: { fov: 2 * Math.atan( Math.tan( camera.fov * DEG2RAD / 2 ) / zoom ), near, far, aspect, subView } };
 
 	}
 
 	warnOnce( 'THREE.BevyRenderer: Only perspective and orthographic cameras are supported. Others are drawn as a 50° perspective camera.' );
 
-	return { perspective: { fov: 50 * DEG2RAD, near: 0.1, far: 2000 } };
+	return { perspective: { fov: 50 * DEG2RAD, near: 0.1, far: 2000, aspect: null, subView: null } };
 
 }
 
@@ -2494,56 +3292,101 @@ function fogOf( fog ) {
 
 }
 
-/**
- * Stands in for `PMREMGenerator`. Bevy cannot use the environment maps it
- * would make yet, so it returns empty render targets, and a scene with an
- * environment is lit as if by a uniform white one.
- */
-class BevyPMREMGenerator {
+function eulerToQuat( euler ) {
 
-	constructor( renderer ) {
+	if ( euler === null || euler === undefined ) return [ 0, 0, 0, 1 ];
 
-		this._renderer = renderer;
-
-	}
-
-	fromScene() {
-
-		return createTarget();
-
-	}
-
-	fromEquirectangular() {
-
-		return createTarget();
-
-	}
-
-	fromCubemap() {
-
-		return createTarget();
-
-	}
-
-	compileCubemapShader() {}
-
-	compileEquirectangularShader() {}
-
-	dispose() {}
+	_quaternion.setFromEuler( euler );
+	return [ _quaternion.x, _quaternion.y, _quaternion.z, _quaternion.w ];
 
 }
 
-function createTarget() {
+function cloneUniforms( src ) {
 
-	const target = new WebGLRenderTarget( 1, 1 );
+	const dst = {};
 
-	target.texture.name = 'PMREM.cubeUv';
+	for ( const u in src ) {
 
-	return target;
+		dst[ u ] = {};
+
+		for ( const p in src[ u ] ) {
+
+			const property = src[ u ][ p ];
+
+			if ( isThreeObject( property ) ) {
+
+				if ( property.isRenderTargetTexture ) {
+
+					warn( 'UniformsUtils: Textures of render targets cannot be cloned via cloneUniforms() or mergeUniforms().' );
+					dst[ u ][ p ] = null;
+
+				} else {
+
+					dst[ u ][ p ] = property.clone();
+
+				}
+
+			} else if ( Array.isArray( property ) ) {
+
+				dst[ u ][ p ] = isThreeObject( property[ 0 ] )
+					? property.map( ( item ) => item.clone() )
+					: property.slice();
+
+			} else {
+
+				dst[ u ][ p ] = property;
+
+			}
+
+		}
+
+	}
+
+	return dst;
 
 }
 
-// Scripts create elements and listen to the window as soon as they run.
-installBevyGlobals();
+function mergeUniforms( uniforms ) {
 
-export { ACESFilmicToneMapping, AdditiveBlending, AgXToneMapping, BackSide, BevyPMREMGenerator, BevyRenderer, CineonToneMapping, Color, DoubleSide, FloatType, HalfFloatType, LinearToneMapping, Matrix4, MirroredRepeatWrapping, MultiplyBlending, NearestFilter, NeutralToneMapping, NoBlending, NoToneMapping, PCFShadowMap, BevyPMREMGenerator as PMREMGenerator, Quaternion, RGBAFormat, RGFormat, RedFormat, ReinhardToneMapping, RepeatWrapping, SRGBColorSpace, UnsignedByteType, Vector3, Vector4, WebGLRenderTarget, BevyRenderer as WebGLRenderer, BevyRenderer as WebGPURenderer, error, installBevyGlobals, warnOnce };
+	const merged = {};
+
+	for ( let u = 0; u < uniforms.length; u ++ ) {
+
+		Object.assign( merged, cloneUniforms( uniforms[ u ] ) );
+
+	}
+
+	return merged;
+
+}
+
+function cloneUniformsGroups( src ) {
+
+	return src.map( ( group ) => group.clone() );
+
+}
+
+function getUnlitUniformColorSpace( renderer ) {
+
+	const currentRenderTarget = renderer.getRenderTarget();
+
+	if ( currentRenderTarget === null ) return renderer.outputColorSpace;
+	if ( currentRenderTarget.isXRRenderTarget === true ) return currentRenderTarget.texture.colorSpace;
+
+	return ColorManagement.workingColorSpace;
+
+}
+
+function isThreeObject( property ) {
+
+	return Boolean( property && (
+		property.isColor || property.isMatrix3 || property.isMatrix4 ||
+		property.isVector2 || property.isVector3 || property.isVector4 ||
+		property.isTexture || property.isQuaternion
+	) );
+
+}
+
+const UniformsUtils = { clone: cloneUniforms, merge: mergeUniforms };
+
+export { BevyCubeRenderTarget, BevyPMREMGenerator, BevyRenderer, BevyPMREMGenerator as PMREMGenerator, UniformsUtils, BevyCubeRenderTarget as WebGLCubeRenderTarget, BevyRenderer as WebGLRenderer, BevyRenderer as WebGPURenderer, cloneUniforms, cloneUniformsGroups, getUnlitUniformColorSpace, mergeUniforms };
