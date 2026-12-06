@@ -16,8 +16,8 @@ import {
 	WebGLRenderTarget
 } from '../../Three.Core.js';
 
-const BAKE_WIDTH = 64;
-const BAKE_HEIGHT = 32;
+const BAKE_WIDTH = 128;
+const BAKE_HEIGHT = 64;
 
 const _origin = /*@__PURE__*/ new Vector3();
 const _color = /*@__PURE__*/ new Color();

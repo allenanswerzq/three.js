@@ -1,21 +1,49 @@
 import {
+	AddEquation,
 	AdditiveBlending,
 	BackSide,
+	ConstantAlphaFactor,
+	ConstantColorFactor,
+	CustomBlending,
 	DataUtils,
 	DoubleSide,
+	DstAlphaFactor,
+	DstColorFactor,
 	FloatType,
 	HalfFloatType,
+	LinearFilter,
+	LinearMipmapLinearFilter,
+	LinearMipmapNearestFilter,
+	MaxEquation,
+	MinEquation,
 	MirroredRepeatWrapping,
 	MultiplyBlending,
 	NearestFilter,
+	NearestMipmapLinearFilter,
+	NearestMipmapNearestFilter,
 	NoBlending,
+	NormalBlending,
+	OneFactor,
+	OneMinusConstantAlphaFactor,
+	OneMinusConstantColorFactor,
+	OneMinusDstAlphaFactor,
+	OneMinusDstColorFactor,
+	OneMinusSrcAlphaFactor,
+	OneMinusSrcColorFactor,
 	RGBFormat,
 	RGBAFormat,
 	RGFormat,
 	RedFormat,
 	RepeatWrapping,
+	ReverseSubtractEquation,
 	SRGBColorSpace,
+	SrcAlphaFactor,
+	SrcAlphaSaturateFactor,
+	SrcColorFactor,
+	SubtractEquation,
+	SubtractiveBlending,
 	UnsignedByteType,
+	ZeroFactor,
 	warnOnce
 } from '../../Three.Core.js';
 
@@ -23,6 +51,30 @@ const SIDES = { [ BackSide ]: 'back', [ DoubleSide ]: 'double' };
 const WRAPS = { [ RepeatWrapping ]: 'repeat', [ MirroredRepeatWrapping ]: 'mirror' };
 const CHANNELS = { [ RGBAFormat ]: 4, [ RGBFormat ]: 3, [ RGFormat ]: 2, [ RedFormat ]: 1 };
 const TOPOLOGIES = { triangles: 'triangles', wireframe: 'lines', lines: 'lines', lineStrip: 'lineStrip', lineLoop: 'lineStrip', points: 'points' };
+const BLEND_FACTORS = {
+	[ ZeroFactor ]: 'zero',
+	[ OneFactor ]: 'one',
+	[ SrcColorFactor ]: 'src',
+	[ OneMinusSrcColorFactor ]: 'oneMinusSrc',
+	[ SrcAlphaFactor ]: 'srcAlpha',
+	[ OneMinusSrcAlphaFactor ]: 'oneMinusSrcAlpha',
+	[ DstColorFactor ]: 'dst',
+	[ OneMinusDstColorFactor ]: 'oneMinusDst',
+	[ DstAlphaFactor ]: 'dstAlpha',
+	[ OneMinusDstAlphaFactor ]: 'oneMinusDstAlpha',
+	[ SrcAlphaSaturateFactor ]: 'srcAlphaSaturated',
+	[ ConstantColorFactor ]: 'constant',
+	[ OneMinusConstantColorFactor ]: 'oneMinusConstant',
+	[ ConstantAlphaFactor ]: 'constant',
+	[ OneMinusConstantAlphaFactor ]: 'oneMinusConstant'
+};
+const BLEND_OPS = {
+	[ AddEquation ]: 'add',
+	[ SubtractEquation ]: 'subtract',
+	[ ReverseSubtractEquation ]: 'reverseSubtract',
+	[ MinEquation ]: 'min',
+	[ MaxEquation ]: 'max'
+};
 const IDENTITY_UV = [ 1, 0, 0, 1, 0, 0 ];
 const WHITE = { r: 1, g: 1, b: 1 };
 
@@ -75,7 +127,7 @@ class BevyResources {
 	 * Returns the handle of `geometry` drawn by `object` with `material`, or
 	 * `null` if there is nothing to draw.
 	 */
-	geometry( object, geometry, material, group, pointSize, drawRangeOverride = null ) {
+	geometry( object, geometry, material, group, pointSize, pointSizeAttenuation = true, drawRangeOverride = null ) {
 
 		const { attributes, index } = geometry;
 		const position = attributes.position;
@@ -108,74 +160,64 @@ class BevyResources {
 		const skinWeight = skinned ? attributes.skinWeight : undefined;
 		const morphPos = TOPOLOGIES[ mode ] === 'triangles' ? geometry.morphAttributes?.position : undefined;
 		const morphCount = Array.isArray( morphPos ) ? morphPos.length : 0;
-		const normalColors = material.isMeshNormalMaterial === true && mode !== 'points';
 		const flat = material.flatShading === true && mode === 'triangles';
+			const needsTangents = Boolean(
+				material.normalMap ||
+				material.clearcoatNormalMap ||
+				material.anisotropyMap ||
+				material.displacementMap ||
+				material.bumpMap
+			);
 		const key = [
-			mode, color !== undefined, normalColors, flat, skinned, morphCount,
-			start, end, pointSize
+				mode, color !== undefined, flat, needsTangents, skinned, morphCount,
+			start, end, pointSize, pointSizeAttenuation
 		].join( ' ' );
 
 		const record = this._record( this._geometries, geometry );
 		const parts = record.parts ??= new Map();
 		let part = parts.get( key );
 
+		if ( part !== undefined && part.stamp === this._stamp ) return part.handle;
+
 		if ( part === undefined ) {
 
-			part = { handle: this._allocate( record ), state: [] };
+			part = { handle: this._allocate( record ), state: [], stamp: - 1 };
 			parts.set( key, part );
 
 		}
+
+		part.stamp = this._stamp;
 
 		const state = [
 			index, versionOf( index ), position, versionOf( position ), normal, versionOf( normal ),
 			uv, versionOf( uv ), uv1, versionOf( uv1 ), tangent, versionOf( tangent ),
 			color, versionOf( color ), skinIndex, versionOf( skinIndex ), skinWeight, versionOf( skinWeight ),
-			morphCount, morphCount > 0 ? versionOf( morphPos[ 0 ] ) : - 1, start, end, pointSize
+			morphCount, morphCount > 0 ? versionOf( morphPos[ 0 ] ) : - 1, start, end, pointSize, pointSizeAttenuation
 		];
 
 		if ( sameState( state, part.state ) === false ) {
 
 			part.state = state;
 
-			let posFloats = floats( position, 3 );
-			let normFloats = normal !== undefined ? floats( normal, 3 ) : null;
-			let uvFloats = uv !== undefined ? floats( uv, 2 ) : null;
-			let uv1Floats = uv1 !== undefined ? floats( uv1, 2 ) : null;
-			let tangentFloats = tangent !== undefined ? floats( tangent, 4 ) : null;
-			let indices = indicesOf( geometry, mode, start, end );
-			let colorFloats = color !== undefined ? floats( color, 4 ) : null;
+				const posFloats = floats( position, 3 );
+				const normFloats = normal !== undefined ? floats( normal, 3 ) : null;
+				const uvFloats = uv !== undefined ? floats( uv, 2 ) : null;
+				const uv1Floats = uv1 !== undefined ? floats( uv1, 2 ) : null;
+				const tangentFloats = tangent !== undefined ? floats( tangent, 4 ) : null;
+				const indices = indicesOf( geometry, mode, start, end );
+				const colorFloats = color !== undefined ? floats( color, 4 ) : null;
 			const jointInts = skinIndex !== undefined ? jointsOf( skinIndex ) : null;
 			const weightFloats = skinWeight !== undefined ? weightsOf( skinWeight ) : null;
 			const morphFloats = morphCount > 0 && ! flat
 				? morphsOf( geometry, posFloats, normFloats )
 				: null;
 
-			if ( normalColors && colorFloats === null ) {
-
-				if ( flat ) {
-
-					const expanded = expandFlatNormals( posFloats, uvFloats, uv1Floats, indices );
-					posFloats = expanded.positions;
-					normFloats = expanded.normals;
-					uvFloats = expanded.uvs;
-					uv1Floats = expanded.uv1s;
-					tangentFloats = null;
-					indices = null;
-
-				} else if ( normFloats === null ) {
-
-					normFloats = computeSmoothNormals( posFloats, indices );
-
-				}
-
-				colorFloats = colorsOf( normFloats );
-
-			}
-
 			const description = {
 				topology: TOPOLOGIES[ mode ],
-				flat: flat && ! normalColors,
+					flat,
+					needsTangents,
 				pointSize,
+				pointSizeAttenuation,
 				morphTargets: morphFloats !== null ? morphCount : 0
 			};
 
@@ -203,7 +245,7 @@ class BevyResources {
 	/**
 	 * Returns the handle of `material`, uploading it if it changed.
 	 */
-	material( material ) {
+	material( material, globalClippingPlanes = null, localClippingEnabled = false ) {
 
 		const record = this._record( this._materials, material );
 
@@ -214,7 +256,7 @@ class BevyResources {
 			record.stamp = this._stamp;
 
 			const maps = this._materialMaps( material );
-			const json = JSON.stringify( describeMaterial( material ) );
+			const json = JSON.stringify( describeMaterial( material, globalClippingPlanes, localClippingEnabled ) );
 			const mapsKey = maps.join( ',' );
 
 			if ( json !== record.json || mapsKey !== record.mapsKey ) {
@@ -247,7 +289,8 @@ class BevyResources {
 		record.handle ??= this._allocate( record );
 
 		const canvasVersion = texture.image?._canvasVersion ?? 0;
-		const versionKey = `${ texture.version }:${ canvasVersion }`;
+		const mipCount = Array.isArray( texture.mipmaps ) ? texture.mipmaps.length : 0;
+		const versionKey = `${ texture.version }:${ canvasVersion }:${ texture.magFilter }:${ texture.minFilter }:${ texture.anisotropy }:${ texture.generateMipmaps }:${ texture.wrapS }:${ texture.wrapT }:${ mipCount }`;
 
 		if ( record.version !== versionKey ) {
 
@@ -260,6 +303,7 @@ class BevyResources {
 			if ( payload !== null ) {
 
 				this._host.texture( record.handle, JSON.stringify( payload.description ), payload.bytes );
+					if ( typeof texture.onUpdate === 'function' ) texture.onUpdate( texture );
 
 			} else {
 
@@ -286,7 +330,8 @@ class BevyResources {
 		record.handle ??= this._allocate( record );
 
 		const hdr = target.texture.type === FloatType || target.texture.type === HalfFloatType;
-		const key = `${ target.width }x${ target.height }:${ hdr }:${ target.texture.magFilter === NearestFilter }`;
+		const filters = filterProps( target.texture );
+		const key = `${ target.width }x${ target.height }:${ hdr }:${ filters.nearest }:${ filters.minNearest }:${ filters.mipmapFilter }:${ target.texture.wrapS }:${ target.texture.wrapT }`;
 
 		if ( record.key !== key ) {
 
@@ -301,7 +346,10 @@ class BevyResources {
 				flipY: false,
 				wrapS: WRAPS[ target.texture.wrapS ] ?? 'clamp',
 				wrapT: WRAPS[ target.texture.wrapT ] ?? 'clamp',
-				nearest: target.texture.magFilter === NearestFilter
+				...filters,
+				anisotropy: 1,
+				mipLevels: 0,
+				generateMipmaps: false
 			};
 			this._host.texture( record.handle, JSON.stringify( description ), null );
 
@@ -395,7 +443,8 @@ class BevyResources {
 					flipY: false,
 					wrapS: WRAPS[ ref.wrapS ] ?? 'clamp',
 					wrapT: WRAPS[ ref.wrapT ] ?? 'clamp',
-					nearest: ref.magFilter === NearestFilter
+					...filterProps( ref ),
+					mipLevels: 0
 				},
 				bytes: out
 			};
@@ -459,7 +508,8 @@ class BevyResources {
 					flipY: false,
 					wrapS: WRAPS[ owner.wrapS ] ?? 'clamp',
 					wrapT: WRAPS[ owner.wrapT ] ?? 'clamp',
-					nearest: owner.magFilter === NearestFilter
+					...filterProps( owner ),
+					mipLevels: 0
 				},
 				bytes: out
 			};
@@ -516,7 +566,8 @@ class BevyResources {
 					flipY: false,
 					wrapS: WRAPS[ normalMap.wrapS ] ?? 'clamp',
 					wrapT: WRAPS[ normalMap.wrapT ] ?? 'clamp',
-					nearest: normalMap.magFilter === NearestFilter
+					...filterProps( normalMap ),
+					mipLevels: 0
 				},
 				bytes: out
 			};
@@ -787,132 +838,6 @@ function morphsOf( geometry, basePositions, baseNormals ) {
 
 }
 
-function srgbToLinear( c ) {
-
-	return c <= 0.04045 ? c * 0.0773993808 : Math.pow( c * 0.9478672986 + 0.0521327014, 2.4 );
-
-}
-
-// MeshNormalMaterial's colors: normals packed into sRGB, as linear RGBA.
-function colorsOf( normals ) {
-
-	const count = normals.length / 3;
-	const colors = new Float32Array( count * 4 );
-
-	for ( let i = 0; i < count; i ++ ) {
-
-		for ( let c = 0; c < 3; c ++ ) colors[ i * 4 + c ] = srgbToLinear( normals[ i * 3 + c ] * 0.5 + 0.5 );
-
-		colors[ i * 4 + 3 ] = 1;
-
-	}
-
-	return colors;
-
-}
-
-function computeSmoothNormals( positions, indices ) {
-
-	const normals = new Float32Array( positions.length );
-	const triCount = indices !== null ? Math.floor( indices.length / 3 ) : Math.floor( positions.length / 9 );
-
-	for ( let t = 0; t < triCount; t ++ ) {
-
-		const ia = ( indices !== null ? indices[ t * 3 ] : t * 3 ) * 3;
-		const ib = ( indices !== null ? indices[ t * 3 + 1 ] : t * 3 + 1 ) * 3;
-		const ic = ( indices !== null ? indices[ t * 3 + 2 ] : t * 3 + 2 ) * 3;
-
-		const abx = positions[ ib ] - positions[ ia ];
-		const aby = positions[ ib + 1 ] - positions[ ia + 1 ];
-		const abz = positions[ ib + 2 ] - positions[ ia + 2 ];
-		const acx = positions[ ic ] - positions[ ia ];
-		const acy = positions[ ic + 1 ] - positions[ ia + 1 ];
-		const acz = positions[ ic + 2 ] - positions[ ia + 2 ];
-
-		const nx = aby * acz - abz * acy;
-		const ny = abz * acx - abx * acz;
-		const nz = abx * acy - aby * acx;
-
-		normals[ ia ] += nx; normals[ ia + 1 ] += ny; normals[ ia + 2 ] += nz;
-		normals[ ib ] += nx; normals[ ib + 1 ] += ny; normals[ ib + 2 ] += nz;
-		normals[ ic ] += nx; normals[ ic + 1 ] += ny; normals[ ic + 2 ] += nz;
-
-	}
-
-	for ( let i = 0; i < normals.length; i += 3 ) {
-
-		const len = Math.hypot( normals[ i ], normals[ i + 1 ], normals[ i + 2 ] ) || 1;
-		normals[ i ] /= len;
-		normals[ i + 1 ] /= len;
-		normals[ i + 2 ] /= len;
-
-	}
-
-	return normals;
-
-}
-
-function expandFlatNormals( positions, uvs, uv1s, indices ) {
-
-	const triCount = indices !== null ? Math.floor( indices.length / 3 ) : Math.floor( positions.length / 9 );
-	const vertCount = triCount * 3;
-	const outPos = new Float32Array( vertCount * 3 );
-	const outNorm = new Float32Array( vertCount * 3 );
-	const outUv = uvs !== null ? new Float32Array( vertCount * 2 ) : null;
-	const outUv1 = uv1s !== null ? new Float32Array( vertCount * 2 ) : null;
-
-	for ( let t = 0; t < triCount; t ++ ) {
-
-		const i0 = indices !== null ? indices[ t * 3 ] : t * 3;
-		const i1 = indices !== null ? indices[ t * 3 + 1 ] : t * 3 + 1;
-		const i2 = indices !== null ? indices[ t * 3 + 2 ] : t * 3 + 2;
-		const verts = [ i0, i1, i2 ];
-
-		const ax = positions[ i0 * 3 ], ay = positions[ i0 * 3 + 1 ], az = positions[ i0 * 3 + 2 ];
-		const bx = positions[ i1 * 3 ], by = positions[ i1 * 3 + 1 ], bz = positions[ i1 * 3 + 2 ];
-		const cx = positions[ i2 * 3 ], cy = positions[ i2 * 3 + 1 ], cz = positions[ i2 * 3 + 2 ];
-
-		const abx = bx - ax, aby = by - ay, abz = bz - az;
-		const acx = cx - ax, acy = cy - ay, acz = cz - az;
-		let nx = aby * acz - abz * acy;
-		let ny = abz * acx - abx * acz;
-		let nz = abx * acy - aby * acx;
-		const len = Math.hypot( nx, ny, nz ) || 1;
-		nx /= len; ny /= len; nz /= len;
-
-		for ( let k = 0; k < 3; k ++ ) {
-
-			const src = verts[ k ];
-			const dst = t * 3 + k;
-			outPos[ dst * 3 ] = positions[ src * 3 ];
-			outPos[ dst * 3 + 1 ] = positions[ src * 3 + 1 ];
-			outPos[ dst * 3 + 2 ] = positions[ src * 3 + 2 ];
-			outNorm[ dst * 3 ] = nx;
-			outNorm[ dst * 3 + 1 ] = ny;
-			outNorm[ dst * 3 + 2 ] = nz;
-
-			if ( outUv !== null ) {
-
-				outUv[ dst * 2 ] = uvs[ src * 2 ];
-				outUv[ dst * 2 + 1 ] = uvs[ src * 2 + 1 ];
-
-			}
-
-			if ( outUv1 !== null ) {
-
-				outUv1[ dst * 2 ] = uv1s[ src * 2 ];
-				outUv1[ dst * 2 + 1 ] = uv1s[ src * 2 + 1 ];
-
-			}
-
-		}
-
-	}
-
-	return { positions: outPos, normals: outNorm, uvs: outUv, uv1s: outUv1 };
-
-}
-
 // The vertices drawn, or `null` for all of them in order. Wireframes become
 // the edges of each triangle, and line loops end where they started.
 function indicesOf( geometry, mode, start, end ) {
@@ -970,14 +895,42 @@ function indicesOf( geometry, mode, start, end ) {
 
 }
 
-function describeMaterial( material ) {
+function describeMaterial( material, globalClippingPlanes = null, localClippingEnabled = false ) {
 
 	const physical = material.isMeshPhysicalMaterial === true;
 	const color = material.color ?? uniformColor( material ) ?? WHITE;
 	const emissive = material.emissive;
 	const intensity = material.emissiveIntensity ?? 1;
 	const [ unlit, roughness, metalness ] = surfaceOf( material );
-	const specularColor = physical && material.specularColor !== undefined ? material.specularColor : WHITE;
+
+	let reflectance = 0.5;
+	let specularTint = [ 1, 1, 1 ];
+
+	if ( material.isMeshLambertMaterial === true || material.isMeshToonMaterial === true ) {
+
+		reflectance = 0;
+
+	} else if ( material.isMeshPhongMaterial === true && material.specular !== undefined ) {
+
+		const { r, g, b } = material.specular;
+		const maxSpec = Math.max( r, g, b );
+		reflectance = Math.min( 1, Math.sqrt( Math.max( 0, maxSpec ) / 0.16 ) );
+		if ( maxSpec > 1e-6 ) {
+
+			specularTint = [ r / maxSpec, g / maxSpec, b / maxSpec ];
+
+		}
+
+	} else if ( physical ) {
+
+		reflectance = ( material.specularIntensity ?? 1 ) * 0.5;
+		if ( material.specularColor !== undefined ) {
+
+			specularTint = [ material.specularColor.r, material.specularColor.g, material.specularColor.b ];
+
+		}
+
+	}
 	const attenuationColor = physical && material.attenuationColor !== undefined ? material.attenuationColor : WHITE;
 	const attenuationDistance = physical && Number.isFinite( material.attenuationDistance ) && material.attenuationDistance > 0
 		? material.attenuationDistance
@@ -1002,17 +955,27 @@ function describeMaterial( material ) {
 		physical ? material.anisotropyMap : null,
 		material.displacementMap ?? material.bumpMap
 	];
+		const uv0Tex = textures.find( ( tex ) => tex !== null && tex !== undefined && tex.channel !== 1 ) ?? primaryTex;
+		const uv1Tex = textures.find( ( tex ) => tex !== null && tex !== undefined && tex.channel === 1 ) ?? null;
+		const uvTransform = uvTransformOf( uv0Tex );
+		const uv1Transform = uv1Tex !== null ? uvTransformOf( uv1Tex ) : uvTransform;
+		const alpha = alphaOf( material );
+	const clipping = clippingOf( material, globalClippingPlanes, localClippingEnabled );
 
 	return {
 		unlit,
+		lambert: material.isMeshLambertMaterial === true,
+			normalMaterial: material.isMeshNormalMaterial === true,
+			premultipliedAlpha: material.premultipliedAlpha === true,
+			keepAlpha: material.transparent === true || material.blending !== NormalBlending,
 		color: [ color.r, color.g, color.b, material.opacity ],
 		emissive: emissive !== undefined ? [ emissive.r * intensity, emissive.g * intensity, emissive.b * intensity ] : [ 0, 0, 0 ],
 		roughness,
 		metalness,
-		reflectance: physical ? ( material.specularIntensity ?? 1 ) * 0.5 : 0.5,
-		specularTint: [ specularColor.r, specularColor.g, specularColor.b ],
+		reflectance,
+		specularTint,
 		side: SIDES[ material.side ] ?? 'front',
-		alpha: alphaOf( material ),
+			alpha,
 		fog: material.fog === true,
 		depthBias: material.polygonOffset === true ? - ( material.polygonOffsetFactor + material.polygonOffsetUnits ) : 0,
 		flipNormalMapY: ( material.normalScale?.y ?? 1 ) < 0,
@@ -1027,8 +990,17 @@ function describeMaterial( material ) {
 		anisotropyStrength: physical ? ( material.anisotropy ?? 0 ) : 0,
 		anisotropyRotation: physical ? ( material.anisotropyRotation ?? 0 ) : 0,
 		parallaxDepthScale,
-		uvTransform: uvTransformOf( primaryTex ),
-		channels: textures.map( ( tex ) => tex?.channel === 1 ? 1 : 0 )
+			sheen: physical ? ( material.sheen ?? 0 ) : 0,
+			sheenRoughness: physical ? ( material.sheenRoughness ?? 1 ) : 0,
+			sheenColor: physical && material.sheenColor !== undefined ? [ material.sheenColor.r, material.sheenColor.g, material.sheenColor.b ] : [ 0, 0, 0 ],
+			uvTransform,
+			uv1Transform,
+		channels: textures.map( ( tex ) => tex?.channel === 1 ? 1 : 0 ),
+			blend: blendOf( material, alpha ),
+		clippingPlanes: clipping.clippingPlanes,
+		clipUnionCount: clipping.clipUnionCount,
+		clipGlobalCount: clipping.clipGlobalCount,
+		clipShadows: clipping.clipShadows
 	};
 
 }
@@ -1038,6 +1010,12 @@ function describeMaterial( material ) {
 function surfaceOf( material ) {
 
 	if ( material.isMeshStandardMaterial === true ) return [ false, material.roughness, material.metalness ];
+
+	if ( material.isMeshBasicMaterial === true && material.envMap !== null && material.envMap !== undefined ) {
+
+		return [ false, 0, material.reflectivity ?? 1 ];
+
+	}
 
 	// The GGX roughness with the highlight of Blinn-Phong's shininess.
 	if ( material.isMeshPhongMaterial === true ) return [ false, Math.pow( 2 / ( material.shininess + 2 ), 0.25 ), 0 ];
@@ -1070,12 +1048,138 @@ function uniformColor( material ) {
 
 function alphaOf( material ) {
 
-	if ( material.blending === AdditiveBlending ) return 'add';
-	if ( material.blending === MultiplyBlending ) return 'multiply';
-	if ( material.transparent === true && material.blending !== NoBlending ) return 'blend';
+	if ( material.blending === NoBlending ) return material.alphaTest > 0 ? { mask: material.alphaTest } : 'opaque';
+	if (
+		material.blending === CustomBlending ||
+		material.blending === AdditiveBlending ||
+		material.blending === SubtractiveBlending ||
+		material.blending === MultiplyBlending
+	) return 'blend';
+	if ( material.alphaTest > 0 && ( material.isPointsMaterial === true || material.opacity >= 1 ) ) return { mask: material.alphaTest };
+	if ( material.transparent === true ) return 'blend';
 	if ( material.alphaTest > 0 ) return { mask: material.alphaTest };
 
 	return 'opaque';
+
+}
+
+function blendOf( material, alpha ) {
+
+	if ( alpha !== 'blend' ) return null;
+
+	const premul = material.premultipliedAlpha === true;
+
+	if ( material.blending === CustomBlending ) {
+
+		const colorSrc = BLEND_FACTORS[ material.blendSrc ] ?? 'srcAlpha';
+		const colorDst = BLEND_FACTORS[ material.blendDst ] ?? 'oneMinusSrcAlpha';
+		const colorOp = BLEND_OPS[ material.blendEquation ] ?? 'add';
+		const alphaSrc = BLEND_FACTORS[ material.blendSrcAlpha ?? material.blendSrc ] ?? colorSrc;
+		const alphaDst = BLEND_FACTORS[ material.blendDstAlpha ?? material.blendDst ] ?? colorDst;
+		const alphaOp = BLEND_OPS[ material.blendEquationAlpha ?? material.blendEquation ] ?? colorOp;
+		return { colorSrc, colorDst, colorOp, alphaSrc, alphaDst, alphaOp };
+
+	}
+
+	if ( material.blending === AdditiveBlending ) {
+
+		return {
+			colorSrc: premul ? 'one' : 'srcAlpha',
+			colorDst: 'one',
+			colorOp: 'add',
+			alphaSrc: 'one',
+			alphaDst: 'one',
+			alphaOp: 'add'
+		};
+
+	}
+
+	if ( material.blending === SubtractiveBlending ) {
+
+		return {
+			colorSrc: 'zero',
+			colorDst: 'oneMinusSrc',
+			colorOp: 'add',
+			alphaSrc: 'zero',
+			alphaDst: 'one',
+			alphaOp: 'add'
+		};
+
+	}
+
+	if ( material.blending === MultiplyBlending ) {
+
+		return {
+			colorSrc: 'dst',
+			colorDst: 'oneMinusSrcAlpha',
+			colorOp: 'add',
+			alphaSrc: 'zero',
+			alphaDst: 'one',
+			alphaOp: 'add'
+		};
+
+	}
+
+	if ( premul ) {
+
+		return {
+			colorSrc: 'one',
+			colorDst: 'oneMinusSrcAlpha',
+			colorOp: 'add',
+			alphaSrc: 'one',
+			alphaDst: 'oneMinusSrcAlpha',
+			alphaOp: 'add'
+		};
+
+	}
+
+	return null;
+
+}
+
+function clippingOf( material, globalPlanes, localEnabled ) {
+
+	const clippingPlanes = [];
+	let clipUnionCount = 0;
+	let clipGlobalCount = 0;
+
+	const pushPlane = ( plane, isUnion ) => {
+
+		if ( clippingPlanes.length >= 16 || plane === null || plane === undefined || plane.normal === undefined ) return;
+		clippingPlanes.push( [ plane.normal.x, plane.normal.y, plane.normal.z, plane.constant ] );
+		if ( isUnion ) clipUnionCount ++;
+
+	};
+
+	if ( Array.isArray( globalPlanes ) && globalPlanes.length > 0 ) {
+
+		for ( let i = 0; i < globalPlanes.length; i ++ ) {
+
+			pushPlane( globalPlanes[ i ], true );
+
+		}
+
+		clipGlobalCount = clippingPlanes.length;
+
+	}
+
+	if ( localEnabled === true && Array.isArray( material.clippingPlanes ) && material.clippingPlanes.length > 0 ) {
+
+		const isUnion = material.clipIntersection !== true;
+		for ( let i = 0; i < material.clippingPlanes.length; i ++ ) {
+
+			pushPlane( material.clippingPlanes[ i ], isUnion );
+
+		}
+
+	}
+
+	return {
+		clippingPlanes,
+		clipUnionCount,
+		clipGlobalCount,
+		clipShadows: material.clipShadows === true
+	};
 
 }
 
@@ -1091,6 +1195,128 @@ function uvTransformOf( map ) {
 
 }
 
+function filterProps( texture ) {
+
+	const nearest = texture.magFilter === NearestFilter;
+	let minNearest = nearest;
+	let mipmapFilter = 'none';
+
+	switch ( texture.minFilter ) {
+
+		case NearestFilter:
+			minNearest = true;
+			mipmapFilter = 'none';
+			break;
+		case LinearFilter:
+			minNearest = false;
+			mipmapFilter = 'none';
+			break;
+		case NearestMipmapNearestFilter:
+			minNearest = true;
+			mipmapFilter = 'nearest';
+			break;
+		case NearestMipmapLinearFilter:
+			minNearest = true;
+			mipmapFilter = 'linear';
+			break;
+		case LinearMipmapNearestFilter:
+			minNearest = false;
+			mipmapFilter = 'nearest';
+			break;
+		case LinearMipmapLinearFilter:
+			minNearest = false;
+			mipmapFilter = 'linear';
+			break;
+
+	}
+
+	const anisotropy = Math.max( 1, Math.min( 16, Math.round( texture.anisotropy || 1 ) ) );
+	const generateMipmaps = texture.generateMipmaps !== false;
+
+	return { nearest, minNearest, mipmapFilter, anisotropy, generateMipmaps };
+
+}
+
+function extractManualMipmaps( texture, srgb, wrapS, wrapT, filters ) {
+
+	const mips = texture.mipmaps;
+	if ( ! Array.isArray( mips ) || mips.length <= 1 ) return null;
+
+	const mip0 = mips[ 0 ];
+	if ( mip0 === null || mip0 === undefined ) return null;
+	mip0._ensurePixels?.();
+
+	const width = mip0.width || mip0.naturalWidth || 0;
+	const height = mip0.height || mip0.naturalHeight || 0;
+	if ( width <= 0 || height <= 0 ) return null;
+
+	const levels = [];
+	let totalBytes = 0;
+
+	for ( let lvl = 0; lvl < mips.length; lvl ++ ) {
+
+		const mip = mips[ lvl ];
+		if ( mip === null || mip === undefined ) return null;
+		mip._ensurePixels?.();
+
+		const lw = Math.max( 1, width >> lvl );
+		const lh = Math.max( 1, height >> lvl );
+		const mw = mip.width || mip.naturalWidth || 0;
+		const mh = mip.height || mip.naturalHeight || 0;
+		if ( mw !== lw || mh !== lh ) return null;
+
+		const expected = lw * lh * 4;
+		let bytes = null;
+
+		if ( mip._pixels instanceof Uint8ClampedArray && mip._pixels.byteLength >= expected ) {
+
+			bytes = new Uint8Array( mip._pixels.buffer, mip._pixels.byteOffset, expected );
+
+		} else if ( ArrayBuffer.isView( mip.data ) && texture.type === UnsignedByteType ) {
+
+			const channels = CHANNELS[ texture.format ];
+			if ( channels === undefined || mip.data.length < lw * lh * channels ) return null;
+			bytes = channels === 4
+				? new Uint8Array( mip.data.buffer, mip.data.byteOffset, expected )
+				: expandRgba8( mip.data, lw * lh, channels );
+
+		}
+
+		if ( bytes === null ) return null;
+		levels.push( bytes );
+		totalBytes += expected;
+
+	}
+
+	const packed = new Uint8Array( totalBytes );
+	let offset = 0;
+	for ( const level of levels ) {
+
+		packed.set( level, offset );
+		offset += level.byteLength;
+
+	}
+
+	return {
+		description: {
+			kind: 'raw',
+			format: 'rgba8',
+			mime: null,
+			width,
+			height,
+			srgb,
+			flipY: texture.flipY,
+			wrapS,
+			wrapT,
+			...filters,
+			mipLevels: levels.length,
+			generateMipmaps: false
+		},
+		bytes: packed
+	};
+
+}
+
 function extractTexture( texture ) {
 
 	if ( texture.isCompressedTexture === true ) return null;
@@ -1098,13 +1324,16 @@ function extractTexture( texture ) {
 	const srgb = texture.colorSpace === SRGBColorSpace;
 	const wrapS = WRAPS[ texture.wrapS ] ?? 'clamp';
 	const wrapT = WRAPS[ texture.wrapT ] ?? 'clamp';
-	const nearest = texture.magFilter === NearestFilter;
+	const filters = filterProps( texture );
 
 	if ( texture.isCubeTexture === true || ( Array.isArray( texture.image ) && texture.image.length === 6 ) ) {
 
-		return extractCubemap( texture, srgb, wrapS, wrapT, nearest );
+		return extractCubemap( texture, srgb, wrapS, wrapT, filters );
 
 	}
+
+	const manualMips = extractManualMipmaps( texture, srgb, wrapS, wrapT, filters );
+	if ( manualMips !== null ) return manualMips;
 
 	const image = texture.image;
 	if ( image === null || image === undefined ) return null;
@@ -1123,12 +1352,35 @@ function extractTexture( texture ) {
 				flipY: texture.flipY,
 				wrapS,
 				wrapT,
-				nearest
+				...filters,
+				mipLevels: 0
 			},
 			bytes: image._encodedBytes
 		};
 
 	}
+
+		// ImageBitmap decoded via createImageBitmap() (orientation already applied).
+		if ( image._isImageBitmap === true && image._pixels instanceof Uint8ClampedArray && image.width > 0 && image.height > 0 ) {
+
+			return {
+				description: {
+					kind: 'raw',
+					format: 'rgba8',
+					mime: null,
+					width: image.width,
+					height: image.height,
+					srgb,
+					flipY: false,
+					wrapS,
+					wrapT,
+					...filters,
+					mipLevels: 0
+				},
+				bytes: new Uint8Array( image._pixels.buffer, image._pixels.byteOffset, image.width * image.height * 4 )
+			};
+
+		}
 
 	// 2D canvas pixels from BevyCanvas.
 	if ( image._pixels instanceof Uint8ClampedArray && image.width > 0 && image.height > 0 ) {
@@ -1144,7 +1396,8 @@ function extractTexture( texture ) {
 				flipY: texture.flipY,
 				wrapS,
 				wrapT,
-				nearest
+				...filters,
+				mipLevels: 0
 			},
 			bytes: new Uint8Array( image._pixels.buffer, image._pixels.byteOffset, image.width * image.height * 4 )
 		};
@@ -1175,7 +1428,9 @@ function extractTexture( texture ) {
 				flipY: texture.flipY,
 				wrapS,
 				wrapT,
-				nearest
+				...filters,
+				mipLevels: 0,
+				generateMipmaps: false
 			},
 			bytes: new Uint8Array( floatsOut.buffer, floatsOut.byteOffset, floatsOut.byteLength )
 		};
@@ -1199,24 +1454,82 @@ function extractTexture( texture ) {
 			flipY: texture.flipY,
 			wrapS,
 			wrapT,
-			nearest
+			...filters,
+			mipLevels: 0
 		},
 		bytes
 	};
 
 }
 
-function extractCubemap( texture, srgb, wrapS, wrapT, nearest ) {
+function extractCubemap( texture, srgb, wrapS, wrapT, filters ) {
 
 	const faces = texture.image;
 	if ( ! Array.isArray( faces ) || faces.length !== 6 ) return null;
 
 	const first = faces[ 0 ];
 	if ( first === null || first === undefined ) return null;
+	const isFloat = texture.type === FloatType || texture.type === HalfFloatType;
+
+	if ( ! isFloat ) {
+
+		let allEncoded = true;
+		let totalBytes = 24;
+		for ( let f = 0; f < 6; f ++ ) {
+
+			const face = faces[ f ];
+			if ( ! face || ! ( face._encodedBytes instanceof Uint8Array ) || face._encodedBytes.length === 0 ) {
+
+				allEncoded = false;
+				break;
+
+			}
+
+			totalBytes += face._encodedBytes.length;
+
+		}
+
+		if ( allEncoded ) {
+
+			const out = new Uint8Array( totalBytes );
+			const header = new DataView( out.buffer );
+			let offset = 24;
+			for ( let f = 0; f < 6; f ++ ) {
+
+				const bytes = faces[ f ]._encodedBytes;
+				header.setUint32( f * 4, bytes.length, true );
+				out.set( bytes, offset );
+				offset += bytes.length;
+
+			}
+
+			const size = Math.max( 1, first.naturalWidth || first.width || 1 );
+			return {
+				description: {
+					kind: 'encodedCubemap',
+					format: 'rgba8',
+					mime: first._mimeType ?? null,
+					width: size,
+					height: size,
+					srgb,
+					flipY: false,
+					wrapS,
+					wrapT,
+					...filters,
+					mipLevels: 0,
+					generateMipmaps: false
+				},
+				bytes: out
+			};
+
+		}
+
+	}
+
+	first._ensurePixels?.();
 	const size = first.width || first.naturalWidth || 0;
 	if ( size <= 0 || ( first.height || first.naturalHeight || 0 ) !== size ) return null;
 
-	const isFloat = texture.type === FloatType || texture.type === HalfFloatType;
 	const facePixels = size * size;
 
 	if ( isFloat ) {
@@ -1246,7 +1559,9 @@ function extractCubemap( texture, srgb, wrapS, wrapT, nearest ) {
 				flipY: false,
 				wrapS,
 				wrapT,
-				nearest
+				...filters,
+				mipLevels: 0,
+				generateMipmaps: false
 			},
 			bytes: new Uint8Array( out.buffer )
 		};
@@ -1259,8 +1574,11 @@ function extractCubemap( texture, srgb, wrapS, wrapT, nearest ) {
 
 		const face = faces[ f ];
 		if ( ! face ) return null;
+		face._ensurePixels?.();
+		const fw = face.width || face.naturalWidth || 0;
+		const fh = face.height || face.naturalHeight || 0;
 
-		if ( face._pixels instanceof Uint8ClampedArray && face.width === size && face.height === size ) {
+		if ( face._pixels instanceof Uint8ClampedArray && fw === size && fh === size ) {
 
 			out.set( face._pixels.subarray( 0, facePixels * 4 ), f * facePixels * 4 );
 
@@ -1289,7 +1607,9 @@ function extractCubemap( texture, srgb, wrapS, wrapT, nearest ) {
 			flipY: false,
 			wrapS,
 			wrapT,
-			nearest
+			...filters,
+			mipLevels: 0,
+			generateMipmaps: false
 		},
 		bytes: out
 	};
@@ -1345,10 +1665,11 @@ function cpuRgba8( texture ) {
 	if ( texture === null || texture === undefined ) return null;
 	const image = texture.image;
 	if ( image === null || image === undefined ) return null;
+	image._ensurePixels?.();
 
 	let raw = null;
-	const width = image.width ?? 0;
-	const height = image.height ?? 0;
+	const width = image.width || image.naturalWidth || 0;
+	const height = image.height || image.naturalHeight || 0;
 	if ( width <= 0 || height <= 0 ) return null;
 	const count = width * height;
 
@@ -1410,4 +1731,4 @@ function sampleRgba8( { width, height, data }, u, v ) {
 
 }
 
-export { BevyResources, allocateHandle };
+export { BevyResources, allocateHandle, uvTransformOf };
