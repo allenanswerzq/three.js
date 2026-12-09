@@ -2457,7 +2457,12 @@
 
 		}
 
-		_addStyleSheet( cssText ) {
+		/**
+		 * Adds the rules of `cssText`. `origin` is `ORIGIN_AUTHOR` for the page's
+		 * own `<style>` elements, or `ORIGIN_USER_AGENT` for the host's defaults,
+		 * which any author rule or inline style overrides.
+		 */
+		_addStyleSheet( cssText, origin = ORIGIN_AUTHOR ) {
 
 			if ( typeof cssText !== 'string' ) return;
 			const stripped = cssText.replace( /\/\*[\s\S]*?\*\//g, '' );
@@ -2505,6 +2510,7 @@
 						this._cssRules.push( {
 							selector,
 							parsed,
+							origin,
 							specificity: parsed.specificity,
 							order: this._cssRules.length,
 							decls
@@ -3494,6 +3500,10 @@
 
 	const INHERITED_CSS = new Set( [ 'color', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'textAlign', 'visibility', 'whiteSpace' ] );
 
+	// Cascade origins: user-agent rules lose to author rules regardless of specificity.
+	const ORIGIN_USER_AGENT = 0;
+	const ORIGIN_AUTHOR = 1;
+
 		function parseCompoundSelector( raw ) {
 
 			const comp = { tag: null, ids: [], classes: [], pseudos: [], attrs: [] };
@@ -3793,6 +3803,7 @@
 
 		function compareSpecificity( a, b ) {
 
+			if ( a.origin !== b.origin ) return a.origin - b.origin;
 			const sa = a.specificity, sb = b.specificity;
 			if ( sa[ 0 ] !== sb[ 0 ] ) return sa[ 0 ] - sb[ 0 ];
 			if ( sa[ 1 ] !== sb[ 1 ] ) return sa[ 1 ] - sb[ 1 ];
@@ -4489,6 +4500,9 @@
 
 	const start = Date.now();
 	const document = new BevyDocument();
+
+	// The host's default styles, like a browser's user-agent stylesheet.
+	if ( typeof host?.userAgentStyleSheet === 'string' ) document._addStyleSheet( host.userAgentStyleSheet, ORIGIN_USER_AGENT );
 
 	window.performance ??= { timeOrigin: start, now: () => Date.now() - start };
 

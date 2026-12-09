@@ -2580,6 +2580,33 @@ class BevyRenderer {
 
 	}
 
+	/**
+	 * Returns where the canvas is laid out in the window, in CSS pixels, and the
+	 * CSS pixels per renderer unit, or `null` if the canvas is not in a document.
+	 *
+	 * A browser shows a canvas's drawing buffer stretched over the canvas's CSS
+	 * box, so the viewport, in renderer units (drawing buffer pixels over the
+	 * pixel ratio), maps into that box. Bee renders the view natively at the
+	 * box's size, so the stretch costs no resolution.
+	 */
+	_canvasBox() {
+
+		const canvas = this.domElement;
+		if ( canvas?.parentNode == null || typeof canvas.getBoundingClientRect !== 'function' ) return null;
+
+		const rect = canvas.getBoundingClientRect();
+		const { left, top, width, height } = rect;
+		if ( ! [ left, top, width, height ].every( Number.isFinite ) ) return null;
+
+		const bufferWidth = canvas.width;
+		const bufferHeight = canvas.height;
+		const scaleX = bufferWidth > 0 ? width * this._pixelRatio / bufferWidth : 1;
+		const scaleY = bufferHeight > 0 ? height * this._pixelRatio / bufferHeight : 1;
+
+		return { left, top, scaleX, scaleY };
+
+	}
+
 	getScissor( target ) {
 
 		return target.copy( this._scissor );
@@ -3269,18 +3296,17 @@ class BevyRenderer {
 
 		let left = vx;
 		let top = totalHeight - vy - vh;
-		if ( ! offscreen && this.domElement?.parentNode !== null && typeof this.domElement.getBoundingClientRect === 'function' ) {
+		const coversCanvas = vx <= 0 && vy <= 0 && vw >= totalWidth && vh >= totalHeight;
+		const box = offscreen ? null : this._canvasBox();
+		if ( box !== null ) {
 
-			const rect = this.domElement.getBoundingClientRect();
-			if ( Number.isFinite( rect.left ) && Number.isFinite( rect.top ) && ( rect.left !== 0 || rect.top !== 0 ) ) {
-
-				left += Math.round( rect.left );
-				top += Math.round( rect.top );
-
-			}
+			left = box.left + left * box.scaleX;
+			top = box.top + top * box.scaleY;
+			vw *= box.scaleX;
+			vh *= box.scaleY;
 
 		}
-			const partial = ! offscreen && ( left > 0 || top > 0 || vw < totalWidth || vh < totalHeight || vw < globalThis.innerWidth || vh < globalThis.innerHeight );
+		const partial = ! offscreen && ( ! coversCanvas || left > 0 || top > 0 || left + vw < globalThis.innerWidth || top + vh < globalThis.innerHeight );
 		const background = scene.isScene === true ? scene.background : null;
 			const hasSceneEnv = scene.isScene === true && scene.environment !== null;
 			const envSource = hasSceneEnv ? scene.environment : view.materialEnv;
