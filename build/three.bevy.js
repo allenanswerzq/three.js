@@ -3,7 +3,7 @@
  * Copyright 2010-2026 Three.js Authors
  * SPDX-License-Identifier: MIT
  */
-import { WebGLRenderTarget, CubeTexture, Vector3, LinearFilter, RGBAFormat, FloatType, EquirectangularReflectionMapping, DataTexture, Matrix4, Color, Matrix3, Box3, FrontSide, BackSide, DoubleSide, warnOnce, HalfFloatType, SRGBColorSpace, NormalBlending, UnsignedByteType, NearestFilter, MirroredRepeatWrapping, RepeatWrapping, NoBlending, CustomBlending, AdditiveBlending, SubtractiveBlending, MultiplyBlending, RedFormat, RGFormat, RGBFormat, OneMinusConstantAlphaFactor, ConstantAlphaFactor, OneMinusConstantColorFactor, ConstantColorFactor, SrcAlphaSaturateFactor, OneMinusDstAlphaFactor, DstAlphaFactor, OneMinusDstColorFactor, DstColorFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, OneMinusSrcColorFactor, SrcColorFactor, OneFactor, ZeroFactor, MaxEquation, MinEquation, ReverseSubtractEquation, SubtractEquation, AddEquation, DataUtils, LinearMipmapLinearFilter, LinearMipmapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, MathUtils, WebGLCoordinateSystem, NoToneMapping, PCFShadowMap, Vector4, error, AlwaysStencilFunc, Quaternion, CubeReflectionMapping, CubeRefractionMapping, EquirectangularRefractionMapping, VSMShadowMap, PCFSoftShadowMap, BasicShadowMap, NeutralToneMapping, AgXToneMapping, ACESFilmicToneMapping, CineonToneMapping, ReinhardToneMapping, LinearToneMapping, warn, ColorManagement } from './three.core.js';
+import { WebGLRenderTarget, CubeTexture, Vector3, LinearFilter, RGBAFormat, FloatType, EquirectangularReflectionMapping, DataTexture, Matrix4, Color, Matrix3, Box3, FrontSide, BackSide, DoubleSide, warnOnce, HalfFloatType, SRGBColorSpace, NormalBlending, UnsignedByteType, NearestFilter, MirroredRepeatWrapping, RepeatWrapping, NoBlending, AdditiveBlending, CustomBlending, SubtractiveBlending, MultiplyBlending, RedFormat, RGFormat, RGBFormat, OneMinusConstantAlphaFactor, ConstantAlphaFactor, OneMinusConstantColorFactor, ConstantColorFactor, SrcAlphaSaturateFactor, OneMinusDstAlphaFactor, DstAlphaFactor, OneMinusDstColorFactor, DstColorFactor, OneMinusSrcAlphaFactor, SrcAlphaFactor, OneMinusSrcColorFactor, SrcColorFactor, OneFactor, ZeroFactor, MaxEquation, MinEquation, ReverseSubtractEquation, SubtractEquation, AddEquation, DataUtils, LinearMipmapLinearFilter, LinearMipmapNearestFilter, NearestMipmapLinearFilter, NearestMipmapNearestFilter, MathUtils, WebGLCoordinateSystem, NoToneMapping, PCFShadowMap, Vector4, error, AlwaysStencilFunc, Quaternion, CubeReflectionMapping, CubeRefractionMapping, EquirectangularRefractionMapping, VSMShadowMap, PCFSoftShadowMap, BasicShadowMap, NeutralToneMapping, AgXToneMapping, ACESFilmicToneMapping, CineonToneMapping, ReinhardToneMapping, LinearToneMapping, warn, ColorManagement } from './three.core.js';
 export * from './three.core.js';
 
 const BAKE_WIDTH = 128;
@@ -864,16 +864,37 @@ class BevyResources {
 
 			record.stamp = this._stamp;
 
-			const maps = this._materialMaps( material );
-			const json = JSON.stringify( describeMaterial( material, globalClippingPlanes, localClippingEnabled ) );
-			const mapsKey = maps.join( ',' );
+			if ( isWgslShaderMaterial( material ) ) {
 
-			if ( json !== record.json || mapsKey !== record.mapsKey ) {
+				const textures = this._shaderTextures( material.uniforms );
+				const json = JSON.stringify( describeShaderMaterial( material ) );
+				const mapsKey = textures.join( ',' );
 
-				record.json = json;
-				record.mapsKey = mapsKey;
+				if ( record.isWgsl !== true || json !== record.json || mapsKey !== record.mapsKey ) {
 
-				this._host.material( record.handle, json, maps );
+					record.isWgsl = true;
+					record.json = json;
+					record.mapsKey = mapsKey;
+
+					this._host.shaderMaterial( record.handle, json, textures );
+
+				}
+
+			} else {
+
+				const maps = this._materialMaps( material );
+				const json = JSON.stringify( describeMaterial( material, globalClippingPlanes, localClippingEnabled ) );
+				const mapsKey = maps.join( ',' );
+
+				if ( record.isWgsl === true || json !== record.json || mapsKey !== record.mapsKey ) {
+
+					record.isWgsl = false;
+					record.json = json;
+					record.mapsKey = mapsKey;
+
+					this._host.material( record.handle, json, maps );
+
+				}
 
 			}
 
@@ -897,9 +918,12 @@ class BevyResources {
 
 		record.handle ??= this._allocate( record );
 
-		const canvasVersion = texture.image?._canvasVersion ?? 0;
+		const canvasId = texture.image?._beeCanvasId ?? 0;
+		const canvasKey = canvasId > 0
+			? `c:${ canvasId }:${ texture.image.width }x${ texture.image.height }:${ texture.flipY }:${ texture.colorSpace }`
+			: `v:${ texture.image?._canvasVersion ?? 0 }`;
 		const mipCount = Array.isArray( texture.mipmaps ) ? texture.mipmaps.length : 0;
-		const versionKey = `${ texture.version }:${ canvasVersion }:${ texture.magFilter }:${ texture.minFilter }:${ texture.anisotropy }:${ texture.generateMipmaps }:${ texture.wrapS }:${ texture.wrapT }:${ mipCount }`;
+		const versionKey = `${ texture.version }:${ canvasKey }:${ texture.magFilter }:${ texture.minFilter }:${ texture.anisotropy }:${ texture.generateMipmaps }:${ texture.wrapS }:${ texture.wrapT }:${ mipCount }`;
 
 		if ( record.version !== versionKey ) {
 
@@ -988,6 +1012,40 @@ class BevyResources {
 			physical ? this.texture( material.anisotropyMap ) : null,
 			this.texture( material.displacementMap ?? material.bumpMap )
 		];
+
+	}
+
+	_shaderTextures( uniforms ) {
+
+		const slots = [ null, null, null, null ];
+		if ( uniforms === null || uniforms === undefined ) return slots;
+
+		const used = new Set();
+		for ( let i = 0; i < 4; i ++ ) {
+
+			const name = `tex${ i }`;
+			const value = uniforms[ name ]?.value;
+			if ( value !== null && value !== undefined && value.isTexture === true ) {
+
+				slots[ i ] = this.texture( value );
+				used.add( name );
+
+			}
+
+		}
+
+		for ( const name in uniforms ) {
+
+			if ( used.has( name ) ) continue;
+			const value = uniforms[ name ]?.value;
+			if ( value === null || value === undefined || value.isTexture !== true ) continue;
+			const slot = slots.indexOf( null );
+			if ( slot === -1 ) break;
+			slots[ slot ] = this.texture( value );
+
+		}
+
+		return slots;
 
 	}
 
@@ -1655,6 +1713,191 @@ function uniformColor( material ) {
 
 }
 
+function isWgslShaderMaterial( material ) {
+
+	if ( material.isShaderMaterial !== true ) return false;
+	if ( material.userData?.wgsl === true ) return true;
+	return typeof material.fragmentShader === 'string' && /\bfn\s+fragment\s*\(/.test( material.fragmentShader );
+
+}
+
+function vertexWgslOf( material ) {
+
+	if ( typeof material.userData?.vertexWgsl === 'string' && material.userData.vertexWgsl.trim().length > 0 ) {
+
+		return material.userData.vertexWgsl;
+
+	}
+
+	if ( typeof material.vertexShader !== 'string' || material.vertexShader.trim().length === 0 ) return null;
+	if ( /\bfn\s+vertex\s*\(/.test( material.vertexShader ) ) return material.vertexShader;
+	if ( ! ( /\bvoid\s+main\s*\(/.test( material.vertexShader ) && /\bgl_Position\b/.test( material.vertexShader ) ) ) {
+
+		return material.vertexShader;
+
+	}
+
+	return null;
+
+}
+
+function finiteNum( value ) {
+
+	return typeof value === 'number' && Number.isFinite( value ) ? value : 0;
+
+}
+
+function toShaderVec4( value ) {
+
+	if ( typeof value === 'number' ) return [ finiteNum( value ), 0, 0, 0 ];
+	if ( typeof value === 'boolean' ) return [ value ? 1 : 0, 0, 0, 0 ];
+	if ( value === null || value === undefined ) return null;
+	if ( value.isColor === true ) return [ finiteNum( value.r ), finiteNum( value.g ), finiteNum( value.b ), 1 ];
+	if ( value.isVector4 === true || value.isQuaternion === true ) return [ finiteNum( value.x ), finiteNum( value.y ), finiteNum( value.z ), finiteNum( value.w ) ];
+	if ( value.isVector3 === true ) return [ finiteNum( value.x ), finiteNum( value.y ), finiteNum( value.z ), 0 ];
+	if ( value.isVector2 === true ) return [ finiteNum( value.x ), finiteNum( value.y ), 0, 0 ];
+	if ( Array.isArray( value ) || ArrayBuffer.isView( value ) ) {
+
+		return [
+			finiteNum( value[ 0 ] ),
+			finiteNum( value[ 1 ] ),
+			finiteNum( value[ 2 ] ),
+			finiteNum( value[ 3 ] )
+		];
+
+	}
+
+	return null;
+
+}
+
+function pushShaderArrayParams( out, list ) {
+
+	if ( list.length === 0 || out.length >= 16 ) return;
+	const isFlatNumbers = ArrayBuffer.isView( list ) || ( Array.isArray( list ) && list.every( ( item ) => typeof item === 'number' ) );
+	if ( isFlatNumbers ) {
+
+		for ( let i = 0; i < list.length && out.length < 16; i += 4 ) {
+
+			out.push( [
+				finiteNum( list[ i ] ),
+				finiteNum( list[ i + 1 ] ),
+				finiteNum( list[ i + 2 ] ),
+				finiteNum( list[ i + 3 ] )
+			] );
+
+		}
+
+	} else {
+
+		for ( let i = 0; i < list.length && out.length < 16; i ++ ) {
+
+			const vec = toShaderVec4( list[ i ] );
+			if ( vec !== null ) out.push( vec );
+
+		}
+
+	}
+
+}
+
+function shaderParamsOf( uniforms ) {
+
+	if ( uniforms === null || uniforms === undefined ) return [];
+
+	const out = [];
+	const explicit = uniforms.params?.value ?? uniforms.uParams?.value;
+	if ( Array.isArray( explicit ) || ArrayBuffer.isView( explicit ) ) {
+
+		pushShaderArrayParams( out, explicit );
+		return out;
+
+	}
+
+	for ( const name in uniforms ) {
+
+		if ( out.length >= 16 ) break;
+		const value = uniforms[ name ]?.value;
+		if ( value === null || value === undefined || value.isTexture === true ) continue;
+		if ( Array.isArray( value ) || ArrayBuffer.isView( value ) ) {
+
+			pushShaderArrayParams( out, value );
+
+		} else {
+
+			const vec = toShaderVec4( value );
+			if ( vec !== null ) out.push( vec );
+
+		}
+
+	}
+
+	return out;
+
+}
+
+function shaderAlphaOf( material ) {
+
+	const premul = material.premultipliedAlpha === true;
+	if ( material.blending === NoBlending ) {
+
+		return material.alphaTest > 0
+			? { alpha: { mask: material.alphaTest }, blend: null }
+			: { alpha: 'opaque', blend: null };
+
+	}
+
+	if ( material.blending === AdditiveBlending ) {
+
+		return premul
+			? { alpha: 'blend', blend: blendOf( material, 'blend' ) }
+			: { alpha: 'add', blend: null };
+
+	}
+
+	if (
+		material.blending === CustomBlending ||
+		material.blending === SubtractiveBlending ||
+		material.blending === MultiplyBlending
+	) {
+
+		return { alpha: 'blend', blend: blendOf( material, 'blend' ) };
+
+	}
+
+	if ( material.alphaTest > 0 && material.transparent !== true ) {
+
+		return { alpha: { mask: material.alphaTest }, blend: null };
+
+	}
+
+	if ( material.transparent === true ) {
+
+		return premul
+			? { alpha: 'premultiplied', blend: null }
+			: { alpha: 'blend', blend: null };
+
+	}
+
+	return { alpha: 'opaque', blend: null };
+
+}
+
+function describeShaderMaterial( material ) {
+
+	const { alpha, blend } = shaderAlphaOf( material );
+	return {
+		fragmentWgsl: typeof material.fragmentShader === 'string' ? material.fragmentShader : '',
+		vertexWgsl: vertexWgslOf( material ),
+		params: shaderParamsOf( material.uniforms ),
+		side: SIDES[ material.side ] ?? 'front',
+		alpha,
+		blend,
+		depthWrite: material.depthWrite !== false
+	};
+
+}
+
 function alphaOf( material ) {
 
 	if ( material.blending === NoBlending ) return material.alphaTest > 0 ? { mask: material.alphaTest } : 'opaque';
@@ -1965,6 +2208,29 @@ function extractTexture( texture ) {
 				mipLevels: 0
 			},
 			bytes: image._encodedBytes
+		};
+
+	}
+
+	// Host-rasterized 2D canvas from bee_canvas2d (zero WASM readback).
+	if ( image._beeCanvasId > 0 && image.width > 0 && image.height > 0 ) {
+
+		return {
+			description: {
+				kind: 'canvas',
+				canvasId: image._beeCanvasId,
+				format: 'rgba8',
+				mime: null,
+				width: image.width,
+				height: image.height,
+				srgb,
+				flipY: texture.flipY,
+				wrapS,
+				wrapT,
+				...filters,
+				mipLevels: 0
+			},
+			bytes: null
 		};
 
 	}
